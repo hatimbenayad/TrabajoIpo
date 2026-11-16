@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampManager — Roadmap & Tracker de Progreso (IPO 1)</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #243248;
+      --bg-hover: #2d3e58;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f43f5e;
+      --border: #334155;
+      --border-focus: #60a5fa;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-indigo), var(--accent-green));
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .header-title h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-app {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .team-badge {
+      background: rgba(51, 65, 85, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: right;
+    }
+
+    .team-badge .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .team-badge .names {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-top: 2px;
+    }
+
+    /* Global Progress Card */
+    .progress-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 10px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .progress-stat {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-green);
+    }
+
+    .progress-bar-bg {
+      background: #334155;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+      height: 100%;
+      width: 25%;
+      border-radius: 6px;
+      transition: width 0.4s ease;
+    }
+
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .milestone-pill {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .milestone-pill.completed {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .milestone-pill.in-progress {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .milestone-pill.pending {
+      opacity: 0.75;
+    }
+
+    .ms-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .ms-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-tag.done {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--accent-green);
+    }
+
+    .status-tag.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent-blue);
+    }
+
+    .status-tag.waiting {
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-muted);
+    }
+
+    /* Filter & Controls Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-blue);
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .action-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Section Cards */
+    .section-group {
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      transition: background 0.2s;
+    }
+
+    .section-header:hover {
+      background: var(--bg-card);
+    }
+
+    .section-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .phase-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+
+    .phase-0 { background: #065f46; color: #6ee7b7; }
+    .phase-1 { background: #1e3a8a; color: #93c5fd; }
+    .phase-2 { background: #1e3a8a; color: #93c5fd; }
+    .phase-3 { background: #4338ca; color: #c7d2fe; }
+    .phase-4 { background: #0f766e; color: #99f6e4; }
+    .phase-5 { background: #0369a1; color: #bae6fd; }
+    .phase-6 { background: #7c2d12; color: #fed7aa; }
+    .phase-7 { background: #831843; color: #fbcfe8; }
+    .phase-8 { background: #4c1d95; color: #ddd6fe; }
+    .phase-9 { background: #374151; color: #d1d5db; }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-icon {
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .section-group.collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+
+    .section-group.collapsed .tasks-container {
+      display: none;
+    }
+
+    /* Tasks list */
+    .tasks-container {
+      display: grid;
+      gap: 8px;
+      padding-left: 8px;
+    }
+
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.2s;
+    }
+
+    .task-card:hover {
+      background: var(--bg-hover);
+      border-color: #475569;
+    }
+
+    .task-card.task-completed {
+      border-color: rgba(52, 211, 153, 0.3);
+      opacity: 0.85;
+    }
+
+    .task-card.task-completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .custom-checkbox {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-focus);
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 2px;
+      flex-shrink: 0;
+      display: grid;
+      place-content: center;
+      transition: all 0.2s;
+      background: #1e293b;
+    }
+
+    .custom-checkbox:checked {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .custom-checkbox:checked::after {
+      content: "✓";
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .task-body {
+      flex: 1;
+    }
+
+    .task-title-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .rf-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--accent-blue);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    .boceto-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--accent-amber);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .task-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .task-details {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .task-details span strong {
+      color: var(--accent-indigo);
+    }
+
+    /* Gestalt Box Callout */
+    .gestalt-callout {
+      background: rgba(30, 41, 59, 0.7);
+      border-left: 4px solid var(--accent-indigo);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 24px 0;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .gestalt-icon {
+      font-size: 28px;
+    }
+
+    .gestalt-text h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .gestalt-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="header-title">
+        <h1>
+          CampManager
+          <span class="badge-app">WPF / .NET 10</span>
+        </h1>
+        <p>Interacción Persona-Ordenador I &bull; ESI Ciudad Real &bull; Curso 2026/2027</p>
+      </div>
+      <div class="team-badge">
+        <div class="label">Equipo de Desarrollo</div>
+        <div class="names">Hatim Ben Ayad (50%) &bull; Felipe Dionisio Becerra Sangeorzan (50%)</div>
+      </div>
+    </div>
+
+    <!-- Progress Global Summary -->
+    <div class="progress-box">
+      <div class="progress-header">
+        <span class="progress-title">Progreso General del Proyecto</span>
+        <span class="progress-stat" id="progressPercentage">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+
+      <div class="milestones-grid">
+        <div class="milestone-pill completed">
+          <div class="ms-info">
+            <h4>Hito 1: Requisitos & Bocetos</h4>
+            <span>Entregado en Campus Virtual (12 bocetos Balsamiq)</span>
+          </div>
+          <span class="status-tag done">Completado</span>
+        </div>
+
+        <div class="milestone-pill in-progress">
+          <div class="ms-info">
+            <h4>Hito 2: Primer Prototipo WPF</h4>
+            <span>Ventanas base, login, módulos y datos mock</span>
+          </div>
+          <span class="status-tag active">Próximo Objetivo</span>
+        </div>
+
+        <div class="milestone-pill pending">
+          <div class="ms-info">
+            <h4>Práctica Final & Memoria</h4>
+            <span>Prototipo terminado + Documento PDF + Vídeo demo</span>
+          </div>
+          <span class="status-tag waiting">Pendiente</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GESTALT PRINCIPLE CALLOUT -->
+  <div class="gestalt-callout">
+    <div class="gestalt-icon">🧠</div>
+    <div class="gestalt-text">
+      <h4>Directriz Clave de Evaluación (IPO)</h4>
+      <p>Todo el desarrollo en WPF debe justificar las leyes de Gestalt (Región Común mediante <code>GroupBox</code> y <code>Border</code>, Proximidad), feedback foveal con iconos junto a los campos y reducción de navegación con layout maestro tipo sidebar.</p>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="filter-tabs">
+      <button class="filter-btn active" onclick="filterTasks('all')">Todos (<span id="countAll">0</span>)</button>
+      <button class="filter-btn" onclick="filterTasks('done')">Completados (<span id="countDone">0</span>)</button>
+      <button class="filter-btn" onclick="filterTasks('todo')">Pendientes (<span id="countTodo">0</span>)</button>
+    </div>
+    <div class="action-controls">
+      <button class="btn-secondary" onclick="expandAll(true)">Expandir Todo</button>
+      <button class="btn-secondary" onclick="expandAll(false)">Colapsar Todo</button>
+      <button class="btn-secondary" onclick="resetToDefaults()">Restablecer Estados</button>
+    </div>
+  </div>
+
+  <!-- ROADMAP PHASES -->
+  <main id="roadmapContainer">
+
+    <!-- FASE 0: HITO 1 (COMPLETADO) -->
+    <div class="section-group" data-phase="0">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-0">Fase 0</span>
+          <div>
+            <div class="section-title">Hito 1 — Análisis de Requisitos y Bocetos (Balsamiq)</div>
+            <div class="section-desc">Fundamentos del sistema, especificación funcional y primeros wireframes</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+        
+        <div class="task-card task-completed" data-task-id="t0_1">
+          <input type="checkbox" class="custom-checkbox" checked onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Estudio comparativo de aplicaciones similares</span>
+              <div class="task-meta">
+                <span class="rf-tag">Intro</span>
+              </div>
+            </div>
+            <div class="task-desc">Análisis de la Extranet de Booking.com (calendario de tarifas y estancia mínima) y herramientas de anfitrión de Airbnb (resumen diario y servicios en casillas).</div>
+          </div>
+        </div>
+
+        <div class="task-card task-completed" data-task-id="t0_2">
+          <input type="checkbox" class="custom-checkbox" checked onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Definición de Requisitos Funcionales (RF-01 a RF-14)</span>
+              <div class="task-meta">
+                <span class="rf-tag">RF-01..14</span>
+              </div>
+            </div>
+            <div class="task-desc">Catálogo exhaustivo: Acceso, Alojamientos (parcelas y bungalows), Reservas, Empleados temporales, Actividades, Listados dinámicos y Sistema de ayuda/autoría.</div>
+          </div>
+        </div>
+
+        <div class="task-card task-completed" data-task-id="t0_3">
+          <input type="checkbox" class="custom-checkbox" checked onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Diseño de los 12 Bocetos de Baja Fidelidad en Balsamiq</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Bocetos 01..12</span>
+              </div>
+            </div>
+            <div class="task-desc">Elaboración de todas las vistas con navegación lateral consistente (Login, Dashboard, Reservas, Alojamientos, Empleados, Actividades y Ayuda).</div>
+          </div>
+        </div>
+
+        <div class="task-card task-completed" data-task-id="t0_4">
+          <input type="checkbox" class="custom-checkbox" checked onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Generación y Entrega del Documento de Hito 1</span>
+              <div class="task-meta">
+                <span class="rf-tag">Hito 1 PDF</span>
+              </div>
+            </div>
+            <div class="task-desc">Documento formal CampManager_Hito1.pdf elaborado conjuntamente por Hatim Ben Ayad y Felipe Dionisio Becerra Sangeorzan.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 1: SETUP Y ARQUITECTURA BASE -->
+    <div class="section-group" data-phase="1">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-1">Fase 1</span>
+          <div>
+            <div class="section-title">Arquitectura Base del Software & Modelos de Dominio</div>
+            <div class="section-desc">Estructuración del proyecto en Visual Studio / .NET 10 y lógica en memoria</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t1_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Scaffolding del proyecto WPF (.NET 10)</span>
+              <div class="task-meta">
+                <span class="rf-tag">RNF-01</span>
+              </div>
+            </div>
+            <div class="task-desc">Creación de la solución CampManager con estructura limpia de carpetas: <code>Models/</code>, <code>Views/</code>, <code>Services/</code> y <code>Resources/</code>.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t1_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Implementación de Clases de Dominio C#</span>
+              <div class="task-meta">
+                <span class="rf-tag">RF-04..09</span>
+              </div>
+            </div>
+            <div class="task-desc">Clases POCO: <code>Usuario</code>, <code>Alojamiento</code> (base), <code>Parcela</code>, <code>Bungalow</code>, <code>Reserva</code>, <code>Empleado</code> y <code>Actividad</code> con propiedades autoimplementadas.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t1_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Servicio de Datos Mock en Memoria (DataService)</span>
+              <div class="task-meta">
+                <span class="rf-tag">RNF-03</span>
+              </div>
+            </div>
+            <div class="task-desc">Colecciones <code>ObservableCollection&lt;T&gt;</code> precargadas con datos realistas para simular altas, bajas y modificaciones dinámicas inmediatas (RF-10).</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t1_4">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Recursos Gráficos e Iconografía Base</span>
+              <div class="task-meta">
+                <span class="rf-tag">UI</span>
+              </div>
+            </div>
+            <div class="task-desc">Incorporación en <code>Resources/</code> de iconos vectoriales/PNG para los módulos, avatares de usuario, checks, cruces y fotos de bungalows.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 2: VENTANA DE LOGIN -->
+    <div class="section-group" data-phase="2">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-2">Fase 2</span>
+          <div>
+            <div class="section-title">Módulo de Autenticación & Acceso (Login)</div>
+            <div class="section-desc">Bocetos 01 y 02: Entrada controlada con feedback foveal inmediato</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t2_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Diseño de LoginWindow.xaml</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 01</span>
+                <span class="rf-tag">RF-01</span>
+              </div>
+            </div>
+            <div class="task-desc">Ventana centrada con <code>CenterScreen</code>, campos de texto para usuario (placeholder "Ej.: mgarcia"), <code>PasswordBox</code> y checkbox "Recordar usuario".</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t2_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Validación Escalonada & Feedback Foveal</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 02</span>
+                <span class="rf-tag">S3-Eventos</span>
+              </div>
+            </div>
+            <div class="task-desc">Borde verde/rojo con icono check/cross al pulsar Enter o hacer click; cuadro de error descriptivo con botón "Entendido" manteniendo el usuario tecleado.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t2_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Paso de Datos de Sesión al MainWindow</span>
+              <div class="task-meta">
+                <span class="rf-tag">RF-02</span>
+              </div>
+            </div>
+            <div class="task-desc">Apertura de la ventana principal pasando el objeto <code>Usuario</code> autenticado (Marta García, fecha/hora de último acceso, foto de perfil).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 3: SHELL PRINCIPAL & DASHBOARD -->
+    <div class="section-group" data-phase="3">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-3">Fase 3</span>
+          <div>
+            <div class="section-title">Shell Principal & Panel de Inicio (Dashboard)</div>
+            <div class="section-desc">Boceto 03: Barra lateral fija, cabecera de perfil y KPIs del día</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t3_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Layout Maestro en MainWindow.xaml (Sidebar + Content)</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Todos los Bocetos</span>
+                <span class="rf-tag">RNF-05</span>
+              </div>
+            </div>
+            <div class="task-desc">División en <code>Grid</code> con menú lateral persistente a la izquierda (Inicio, Reservas, Alojamientos, Empleados, Actividades, Ayuda + Cerrar Sesión) y área de trabajo central.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t3_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Cabecera de Perfil de Usuario Activo</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 03</span>
+                <span class="rf-tag">RF-02</span>
+              </div>
+            </div>
+            <div class="task-desc">Visualización de la foto de avatar, texto de bienvenida, cargo ("Gestora del complejo") y fecha formateada del último acceso.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t3_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">4 Tarjetas de Indicadores Clave (KPIs Diarios)</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 03</span>
+                <span class="rf-tag">Gestalt</span>
+              </div>
+            </div>
+            <div class="task-desc">Cuadrícula con "Llegadas hoy: 3", "Salidas hoy: 2", "Alojamientos libres: 12" y "Actividades de hoy: 4" estilizadas con bordes sutiles.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t3_4">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Tabla de Próximas Reservas & Accesos Directos</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 03</span>
+                <span class="rf-tag">RF-07</span>
+              </div>
+            </div>
+            <div class="task-desc">DataGrid compacto con las reservas inminentes y botones de acción rápida "+ Nueva reserva" y "Ver reservas".</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 4: MÓDULO DE RESERVAS -->
+    <div class="section-group" data-phase="4">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-4">Fase 4</span>
+          <div>
+            <div class="section-title">Módulo de Gestión de Reservas</div>
+            <div class="section-desc">Bocetos 04 y 05: Listado con filtros avanzados y formulario modal de alta</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t4_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Listado de Reservas con Buscador y Filtros</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 04</span>
+                <span class="rf-tag">RF-07</span>
+              </div>
+            </div>
+            <div class="task-desc">Caja de búsqueda por nombre de cliente, selectores de fecha desde/hasta, combo de tipo (Parcela/Bungalow) y estado (Confirmada, Pendiente, Cancelada).</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t4_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Diálogo Modal "Nueva Reserva" (NuevaReservaWindow)</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 05</span>
+                <span class="rf-tag">RF-07</span>
+              </div>
+            </div>
+            <div class="task-desc">Formulario con 3 GroupBox: "Estancia y alojamiento", "Datos de contacto" y "Solicitudes especiales" (cuna, movilidad, menaje).</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t4_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Botón y Lógica de "Consultar Disponibilidad"</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 05</span>
+                <span class="rf-tag">RF-06</span>
+              </div>
+            </div>
+            <div class="task-desc">Filtrado reactivo en el formulario para que el ComboBox de alojamiento solo ofrezca opciones libres en las fechas seleccionadas.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t4_4">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Acciones: Ver Detalle, Editar y Cancelar Reserva</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 04</span>
+                <span class="rf-tag">RF-13</span>
+              </div>
+            </div>
+            <div class="task-desc">Operaciones con confirmación modal mediante MessageBox antes de cancelar reservas existentes.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 5: MÓDULO DE ALOJAMIENTOS -->
+    <div class="section-group" data-phase="5">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-5">Fase 5</span>
+          <div>
+            <div class="section-title">Módulo de Alojamientos (Parcelas & Bungalows)</div>
+            <div class="section-desc">Bocetos 06, 06-Parcela y 06-Bungalow: Listado mixto y formularios especializados</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t5_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Listado General con Indicadores de Estado</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 06</span>
+                <span class="rf-tag">RF-04..06</span>
+              </div>
+            </div>
+            <div class="task-desc">Visualización de Código, Tipo, Categoría, Tamaño y Estado (Libre, Ocupado, En reparación, Pendiente de limpieza) con colores representativos.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t5_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Formulario Modal: Nueva Parcela</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 06 (Parcela)</span>
+                <span class="rf-tag">RF-04</span>
+              </div>
+            </div>
+            <div class="task-desc">Categoría (Estándar, Deluxe, Autocaravana), m², ubicación, tarifas por temporada (baja, media, alta) y checkboxes de servicios (agua, desagüe, sombra, setos, luz).</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t5_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Formulario Modal: Nuevo Bungalow & Galería de Fotos</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 06 (Bungalow)</span>
+                <span class="rf-tag">RF-05</span>
+              </div>
+            </div>
+            <div class="task-desc">Categoría (Pareja, Familiar, Deluxe), capacidad, precio/noche, estancia mínima, checkboxes de equipamiento y selector de imágenes mediante <code>OpenFileDialog</code>.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 6: PERSONAL & ACTIVIDADES -->
+    <div class="section-group" data-phase="6">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-6">Fase 6</span>
+          <div>
+            <div class="section-title">Módulos de Empleados & Actividades</div>
+            <div class="section-desc">Bocetos 07 al 10: Personal de verano y catálogo de ocio</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t6_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Módulo de Empleados (Guías y Monitores)</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Bocetos 07 y 08</span>
+                <span class="rf-tag">RF-08</span>
+              </div>
+            </div>
+            <div class="task-desc">Listado con filtro de idiomas y formulario de alta con carga de foto reciente, teléfonos, emails, formación y restricciones horarias.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t6_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Módulo de Actividades de Animación</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Bocetos 09 y 10</span>
+                <span class="rf-tag">RF-09</span>
+              </div>
+            </div>
+            <div class="task-desc">Gestión de actividades: asignación de monitores, público (niños, adultos, ambos), zonas (Jardín, Piscina, Sala multiusos, Entrada), cupos y precios hora/mes.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 7: AYUDA, ACERCA DE Y ADAPTABILIDAD -->
+    <div class="section-group" data-phase="7">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-7">Fase 7</span>
+          <div>
+            <div class="section-title">Sistema de Ayuda, Información de Autoría & Accesibilidad</div>
+            <div class="section-desc">Bocetos 11 y 12: Soporte al usuario y transparencia</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t7_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Centro de Ayuda Navegable</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 11</span>
+                <span class="rf-tag">RF-11</span>
+              </div>
+            </div>
+            <div class="task-desc">Vista con menú lateral de temas ("Crear una reserva", "Gestionar alojamientos", etc.) y panel explicativo paso a paso.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t7_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Diálogo "Acerca de CampManager"</span>
+              <div class="task-meta">
+                <span class="boceto-tag">Boceto 12</span>
+                <span class="rf-tag">RF-14</span>
+              </div>
+            </div>
+            <div class="task-desc">Ventana modal con información formal de autoría: Hatim Ben Ayad y Felipe Dionisio Becerra Sangeorzan, fecha, asignatura y tecnologías.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t7_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Ayuda Contextual mediante ToolTips</span>
+              <div class="task-meta">
+                <span class="rf-tag">RF-12</span>
+              </div>
+            </div>
+            <div class="task-desc">Incorporación de textos explicativos en cada botón interactivo, icono y campo clave de entrada.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 8: USABILIDAD, GESTALT Y REGLAS DE VALIDACIÓN -->
+    <div class="section-group" data-phase="8">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-8">Fase 8</span>
+          <div>
+            <div class="section-title">Pulido IPO: Gestalt, Estilos, Triggers y Validación Avanzada</div>
+            <div class="section-desc">Garantía de calidad para la máxima puntuación en usabilidad (2,5 pts)</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t8_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Aplicación Estricta de Leyes de Gestalt</span>
+              <div class="task-meta">
+                <span class="rf-tag">S4-DiseñoGUI</span>
+              </div>
+            </div>
+            <div class="task-desc">Uso de <code>GroupBox</code> y <code>Border</code> para delimitar regiones comunes, agrupando visualmente datos relacionados y evitando ruidos.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t8_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Estilos Globales & Triggers (IsMouseOver / IsFocused)</span>
+              <div class="task-meta">
+                <span class="rf-tag">S4-Adicional</span>
+              </div>
+            </div>
+            <div class="task-desc">Recursos comunes en <code>App.xaml</code> para homogeneidad en tipografía, márgenes, bordes y feedback al foco en todos los TextBox.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t8_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Reglas de Validación Custom (ValidationRule & ErrorTemplate)</span>
+              <div class="task-meta">
+                <span class="rf-tag">S4-Adicional</span>
+              </div>
+            </div>
+            <div class="task-desc">Validación de rangos numéricos y longitudes (teléfonos, precios, días) con <code>AdornedElementPlaceholder</code> en rojo sin romper el layout.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FASE 9: ENTREGA FINAL -->
+    <div class="section-group" data-phase="9">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-header-left">
+          <span class="phase-badge phase-9">Fase 9</span>
+          <div>
+            <div class="section-title">Entrega Final: Memoria PDF, Vídeo Demo & Fichero Leeme</div>
+            <div class="section-desc">Documentación formal y empaquetado para la máxima calificación</div>
+          </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="tasks-container">
+
+        <div class="task-card" data-task-id="t9_1">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Archivo leeme.txt con Credenciales de Prueba</span>
+              <div class="task-meta">
+                <span class="rf-tag">Entrega</span>
+              </div>
+            </div>
+            <div class="task-desc">Fichero obligatorio con nombres de los integrantes y combinaciones de login/password para el profesor.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t9_2">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Redacción de la Memoria Final en PDF</span>
+              <div class="task-meta">
+                <span class="rf-tag">0,5 Puntos</span>
+              </div>
+            </div>
+            <div class="task-desc">Las 7 secciones obligatorias: Portada con %, Introducción, Estudio comparativo, Requisitos y Casos de Uso, Bocetos, Tecnología y Justificación Teórica de la GUI.</div>
+          </div>
+        </div>
+
+        <div class="task-card" data-task-id="t9_3">
+          <input type="checkbox" class="custom-checkbox" onchange="updateProgress()">
+          <div class="task-body">
+            <div class="task-title-line">
+              <span class="task-title">Grabación del Vídeo Demostración (Manual de Usuario)</span>
+              <div class="task-meta">
+                <span class="rf-tag">Entrega</span>
+              </div>
+            </div>
+            <div class="task-desc">Demostración guiada en pantalla de todas las funcionalidades, validaciones y navegación del prototipo ejecutándose.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>CampManager &bull; Prototipo WPF de Gestión de Campings y Complejos Turísticos Rurales &bull; IPO 1 (2026/2027)</p>
+  </footer>
+
+</div>
+
+<script>
+  // Dynamic state persistence in localStorage
+  const STORAGE_KEY = "campmanager_roadmap_state_v1";
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const checkedMap = JSON.parse(saved);
+        document.querySelectorAll(".task-card").forEach(card => {
+          const id = card.dataset.taskId;
+          if (checkedMap[id] !== undefined) {
+            const cb = card.querySelector(".custom-checkbox");
+            cb.checked = checkedMap[id];
+            if (cb.checked) {
+              card.classList.add("task-completed");
+            } else {
+              card.classList.remove("task-completed");
+            }
+          }
+        });
+      }
+    } catch(e) {
+      console.error("Error loading state", e);
+    }
+  }
+
+  function saveState() {
+    const checkedMap = {};
+    document.querySelectorAll(".task-card").forEach(card => {
+      const id = card.dataset.taskId;
+      const cb = card.querySelector(".custom-checkbox");
+      checkedMap[id] = cb.checked;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
+  }
+
+  function updateProgress() {
+    const allCards = document.querySelectorAll(".task-card");
+    let total = allCards.length;
+    let completed = 0;
+
+    allCards.forEach(card => {
+      const cb = card.querySelector(".custom-checkbox");
+      if (cb.checked) {
+        completed++;
+        card.classList.add("task-completed");
+      } else {
+        card.classList.remove("task-completed");
+      }
+    });
+
+    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+    document.getElementById("progressPercentage").innerText = `${percent}%`;
+    document.getElementById("progressBarFill").style.width = `${percent}%`;
+
+    document.getElementById("countAll").innerText = total;
+    document.getElementById("countDone").innerText = completed;
+    document.getElementById("countTodo").innerText = total - completed;
+
+    saveState();
+  }
+
+  function filterTasks(type) {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    event.target.classList.add("active");
+
+    const cards = document.querySelectorAll(".task-card");
+    cards.forEach(card => {
+      const isDone = card.querySelector(".custom-checkbox").checked;
+      if (type === "all") {
+        card.style.display = "flex";
+      } else if (type === "done") {
+        card.style.display = isDone ? "flex" : "none";
+      } else if (type === "todo") {
+        card.style.display = !isDone ? "flex" : "none";
+      }
+    });
+  }
+
+  function toggleSection(header) {
+    const group = header.closest(".section-group");
+    group.classList.toggle("collapsed");
+  }
+
+  function expandAll(expand) {
+    document.querySelectorAll(".section-group").forEach(g => {
+      if (expand) {
+        g.classList.remove("collapsed");
+      } else {
+        g.classList.add("collapsed");
+      }
+    });
+  }
+
+  function resetToDefaults() {
+    if (confirm("¿Quieres restablecer las tareas a sus valores por defecto?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  }
+
+  // Init on load
+  window.addEventListener("DOMContentLoaded", () => {
+    loadState();
+    updateProgress();
+  });
+</script>
+
+</body>
+</html>
+
