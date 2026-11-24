@@ -21,3 +21,4 @@ namespace CampManager.Models
         public string IdiomasTexto => Idiomas.Count > 0 ? string.Join(" / ", Idiomas) : "Sin especificar";
     }
 }
+

@@ -23,3 +23,4 @@ namespace CampManager.Models
         public abstract string TarifaPrincipalFormateada { get; }
     }
 }
+

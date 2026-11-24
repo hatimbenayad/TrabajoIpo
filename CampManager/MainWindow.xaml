@@ -1,12 +1,53 @@
 ﻿<Window x:Class="CampManager.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:CampManager"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="CampManager — Panel Principal"
+        Height="700" Width="1050"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BrushBgDark}">
 
+    <Grid>
+        <Border Margin="20"
+                Background="{StaticResource BrushBgCard}"
+                BorderBrush="{StaticResource BrushBorder}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="24">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="🏕️ CampManager" FontSize="32" FontWeight="Bold" Foreground="#ffffff" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="txtBienvenida"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource BrushPrimaryLight}"
+                           HorizontalAlignment="Center"
+                           Margin="0,12,0,4"/>
+                <TextBlock x:Name="txtDetalleUsuario"
+                           FontSize="14"
+                           Foreground="{StaticResource BrushTextMuted}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,24"/>
+
+                <Border Background="#0f172a"
+                        BorderBrush="{StaticResource BrushBorder}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16,12"
+                        MaxWidth="500">
+                    <StackPanel>
+                        <TextBlock Text="Sesión iniciada correctamente (Fase 2)"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource BrushSuccess}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="La ventana de Login ha validado las credenciales y transferido el contexto de usuario. En la Fase 3 se incorporará la barra lateral completa de navegación y los 4 indicadores KPI."
+                                   FontSize="12"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

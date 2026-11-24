@@ -16,3 +16,4 @@ namespace CampManager.Models
         public string UltimoAccesoFormateado => UltimoAcceso.ToString("dd/MM/yyyy, HH:mm");
     }
 }
+
