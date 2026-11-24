@@ -393,29 +393,251 @@
                     </Border>
                 </Grid>
 
-                <!-- 2. PANEL RESERVAS (Vista de módulo) -->
+                <!-- 2. PANEL RESERVAS (BOCETO 04: FILTROS AVANZADOS Y LISTADO) -->
                 <Grid x:Name="pnlReservas" Visibility="Collapsed">
-                    <Border Background="{StaticResource BrushBgCard}"
+                    <Grid.RowDefinitions>
+                        <!-- Cabecera de módulo con botón de acción -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Barra de filtros y buscador -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Tabla DataGrid de reservas -->
+                        <RowDefinition Height="*"/>
+                        <!-- Barra contextual de acciones sobre la reserva seleccionada -->
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- CABECERA DE RESERVAS -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Listado Integral de Reservas"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#ffffff"/>
+                            <TextBlock Text="Búsqueda predictiva en tiempo real, filtrado por fechas y gestión del ciclo de vida de la estancia"
+                                       FontSize="12"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <!-- Botón + Nueva Reserva -->
+                        <Button x:Name="btnNuevaReservaModulo"
+                                Grid.Column="1"
+                                Content="+ Nueva reserva"
+                                Style="{StaticResource BtnPrimary}"
+                                Click="btnNuevaReserva_Click"
+                                ToolTip="Abrir el formulario de registro de nueva reserva"/>
+                    </Grid>
+
+                    <!-- BARRA DE FILTROS (BOCETO 04) -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BrushBgCard}"
                             BorderBrush="{StaticResource BrushBorder}"
                             BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="20">
-                        <StackPanel>
-                            <TextBlock Text="Módulo de Reservas" FontSize="18" FontWeight="Bold" Foreground="#ffffff"/>
-                            <TextBlock Text="El módulo completo con filtros por fecha, tipo y buscador se implementará en la Fase 4."
-                                       Foreground="{StaticResource BrushTextMuted}" Margin="0,4,0,16"/>
-                            <DataGrid ItemsSource="{Binding Reservas}" Height="400">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="100"/>
-                                    <DataGridTextColumn Header="Cliente" Binding="{Binding NombreCliente}" Width="180"/>
-                                    <DataGridTextColumn Header="Alojamiento" Binding="{Binding AlojamientoNombre}" Width="160"/>
-                                    <DataGridTextColumn Header="Entrada" Binding="{Binding FechaEntradaFormateada}" Width="110"/>
-                                    <DataGridTextColumn Header="Salida" Binding="{Binding FechaSalidaFormateada}" Width="110"/>
-                                    <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="120"/>
-                                    <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="100"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </StackPanel>
+                            CornerRadius="10"
+                            Padding="16,12"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <!-- Buscador por cliente o código -->
+                                <ColumnDefinition Width="1.4*"/>
+                                <ColumnDefinition Width="12"/>
+                                <!-- Fecha Desde -->
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="12"/>
+                                <!-- Fecha Hasta -->
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="12"/>
+                                <!-- Tipo de Alojamiento -->
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="12"/>
+                                <!-- Estado -->
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="12"/>
+                                <!-- Botón Limpiar -->
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Buscador cliente -->
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="🔍 Buscar por cliente o código:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <TextBox x:Name="txtFiltroCliente"
+                                     Grid.Row="1" Grid.Column="0"
+                                     Height="36"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     TextChanged="Filtro_Changed"/>
+
+                            <!-- Fecha Entrada Desde -->
+                            <TextBlock Grid.Row="0" Grid.Column="2"
+                                       Text="📅 Entrada desde:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <DatePicker x:Name="dpFiltroDesde"
+                                        Grid.Row="1" Grid.Column="2"
+                                        SelectedDateChanged="Filtro_Changed"/>
+
+                            <!-- Fecha Entrada Hasta -->
+                            <TextBlock Grid.Row="0" Grid.Column="4"
+                                       Text="📅 Entrada hasta:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <DatePicker x:Name="dpFiltroHasta"
+                                        Grid.Row="1" Grid.Column="4"
+                                        SelectedDateChanged="Filtro_Changed"/>
+
+                            <!-- Tipo de Alojamiento -->
+                            <TextBlock Grid.Row="0" Grid.Column="6"
+                                       Text="🏡 Tipo alojamiento:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroTipo"
+                                      Grid.Row="1" Grid.Column="6"
+                                      SelectedIndex="0"
+                                      SelectionChanged="Filtro_Changed">
+                                <ComboBoxItem Content="Todos los tipos"/>
+                                <ComboBoxItem Content="Parcela"/>
+                                <ComboBoxItem Content="Bungalow"/>
+                            </ComboBox>
+
+                            <!-- Estado -->
+                            <TextBlock Grid.Row="0" Grid.Column="8"
+                                       Text="🏷️ Estado:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroEstado"
+                                      Grid.Row="1" Grid.Column="8"
+                                      SelectedIndex="0"
+                                      SelectionChanged="Filtro_Changed">
+                                <ComboBoxItem Content="Todos los estados"/>
+                                <ComboBoxItem Content="Confirmada"/>
+                                <ComboBoxItem Content="Pendiente"/>
+                                <ComboBoxItem Content="Cancelada"/>
+                            </ComboBox>
+
+                            <!-- Botón Limpiar Filtros -->
+                            <Button x:Name="btnLimpiarFiltros"
+                                    Grid.Row="1" Grid.Column="10"
+                                    Content="Limpiar"
+                                    Style="{StaticResource BtnSecondary}"
+                                    Height="36"
+                                    Padding="12,0"
+                                    Click="btnLimpiarFiltros_Click"
+                                    ToolTip="Restablecer todos los filtros"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- TABLA DATAGRID DE RESERVAS (BOCETO 04) -->
+                    <Border Grid.Row="2"
+                            Background="{StaticResource BrushBgCard}"
+                            BorderBrush="{StaticResource BrushBorder}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12"
+                            Margin="0,0,0,14">
+                        <DataGrid x:Name="dgModuloReservas"
+                                  SelectionChanged="dgModuloReservas_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="95"/>
+                                <DataGridTextColumn Header="Cliente" Binding="{Binding NombreCliente}" Width="160"/>
+                                <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="110"/>
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding TipoAlojamiento}" Width="85"/>
+                                <DataGridTextColumn Header="Alojamiento" Binding="{Binding AlojamientoNombre}" Width="140"/>
+                                <DataGridTextColumn Header="Entrada" Binding="{Binding FechaEntradaFormateada}" Width="95"/>
+                                <DataGridTextColumn Header="Salida" Binding="{Binding FechaSalidaFormateada}" Width="95"/>
+                                <DataGridTextColumn Header="Ocupantes" Binding="{Binding NumeroOcupantes}" Width="80"/>
+
+                                <!-- Chip Estado -->
+                                <DataGridTemplateColumn Header="Estado" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="12"
+                                                    Padding="8,3"
+                                                    HorizontalAlignment="Left"
+                                                    Background="#1e293b"
+                                                    BorderBrush="{Binding EstadoBadgeColor}"
+                                                    BorderThickness="1">
+                                                <TextBlock Text="{Binding Estado}"
+                                                           Foreground="{Binding EstadoBadgeColor}"
+                                                           FontSize="11"
+                                                           FontWeight="Bold"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Peticiones Especiales -->
+                                <DataGridTextColumn Header="Solicitudes Especiales" Binding="{Binding SolicitudesEspeciales}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- BARRA DE ACCIONES SOBRE RESERVA SELECCIONADA (MASTER-DETAIL / BOCETO 04) -->
+                    <Border x:Name="pnlAccionesReserva"
+                            Grid.Row="3"
+                            Background="#0f172a"
+                            BorderBrush="{StaticResource BrushBorder}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="16,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Información de la reserva seleccionada -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtReservaSeleccionadaTitulo"
+                                           Text="Seleccione una reserva de la tabla para ver su detalle o gestionarla."
+                                           FontWeight="SemiBold"
+                                           FontSize="13"
+                                           Foreground="#ffffff"/>
+                                <TextBlock x:Name="txtReservaSeleccionadaDetalle"
+                                           Text="Puede cancelar una reserva o consultar sus peticiones especiales de estancia."
+                                           FontSize="11"
+                                           Foreground="{StaticResource BrushTextMuted}"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <!-- Botones de Acción sobre la Selección -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="btnVerDetalleReserva"
+                                        Content="👁️ Ver detalle"
+                                        Style="{StaticResource BtnSecondary}"
+                                        Margin="0,0,10,0"
+                                        IsEnabled="False"
+                                        Click="btnVerDetalleReserva_Click"
+                                        ToolTip="Ver la ficha completa de la reserva"/>
+
+                                <Button x:Name="btnCancelarReserva"
+                                        Content="❌ Cancelar reserva"
+                                        Style="{StaticResource BtnSecondary}"
+                                        IsEnabled="False"
+                                        Click="btnCancelarReserva_Click"
+                                        ToolTip="Cancelar la reserva seleccionada con confirmación"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
                 </Grid>
 
