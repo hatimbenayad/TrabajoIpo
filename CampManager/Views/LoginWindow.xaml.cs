@@ -11,8 +11,8 @@ namespace CampManager.Views
 {
     public partial class LoginWindow : Window
     {
-        private readonly BitmapImage _imagCheck = new BitmapImage(new Uri("/Resources/Images/check.png", UriKind.Relative));
-        private readonly BitmapImage _imagCross = new BitmapImage(new Uri("/Resources/Images/cross.png", UriKind.Relative));
+        private readonly BitmapImage _imagCheck = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/check.png"));
+        private readonly BitmapImage _imagCross = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/cross.png"));
         private bool _isLoggedIn = false;
 
         public LoginWindow()
@@ -29,14 +29,14 @@ namespace CampManager.Views
             if (condicionValida)
             {
                 control.BorderBrush = (SolidColorBrush)FindResource("BrushSuccess");
-                control.Background = new SolidColorBrush(Color.FromArgb(30, 34, 197, 94));
+                control.Background = new SolidColorBrush(Color.FromRgb(20, 42, 34));
                 imgFeedback.Source = _imagCheck;
                 return true;
             }
             else
             {
                 control.BorderBrush = (SolidColorBrush)FindResource("BrushError");
-                control.Background = new SolidColorBrush(Color.FromArgb(40, 239, 68, 68));
+                control.Background = new SolidColorBrush(Color.FromRgb(45, 23, 28));
                 imgFeedback.Source = _imagCross;
                 return false;
             }
@@ -47,6 +47,30 @@ namespace CampManager.Views
             control.ClearValue(BorderBrushProperty);
             control.ClearValue(BackgroundProperty);
             imgFeedback.Visibility = Visibility.Hidden;
+        }
+
+        private void txtUsuario_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (imgCheckUsuario.Visibility == Visibility.Visible)
+            {
+                ResetearEstiloControl(txtUsuario, imgCheckUsuario);
+            }
+            if (pnlAlertError.Visibility == Visibility.Visible)
+            {
+                pnlAlertError.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void passContrasena_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (imgCheckContrasena.Visibility == Visibility.Visible)
+            {
+                ResetearEstiloControl(passContrasena, imgCheckContrasena);
+            }
+            if (pnlAlertError.Visibility == Visibility.Visible)
+            {
+                pnlAlertError.Visibility = Visibility.Collapsed;
+            }
         }
 
         // Validación escalonada: Al pulsar Enter en usuario pasa el foco a contraseña
@@ -126,6 +150,7 @@ namespace CampManager.Views
                 // Transición al Shell Principal (MainWindow)
                 _isLoggedIn = true;
                 var mainWindow = new MainWindow();
+                Application.Current.MainWindow = mainWindow;
                 mainWindow.Show();
                 this.Close();
             }

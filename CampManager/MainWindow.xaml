@@ -5,7 +5,8 @@
         Height="780" Width="1200"
         MinHeight="660" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BrushBgDark}">
+        Background="{StaticResource BrushBgDark}"
+        Loaded="Window_Loaded">
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -167,7 +168,7 @@
                             <!-- Avatar circular -->
                             <Border Width="36" Height="36" CornerRadius="18" BorderBrush="{StaticResource BrushPrimaryLight}" BorderThickness="1.5" Margin="0,0,10,0">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="/Resources/Images/avatar_marta.png"/>
+                                    <ImageBrush ImageSource="pack://application:,,,/Resources/Images/avatar_marta.png"/>
                                 </Border.Background>
                             </Border>
 
@@ -864,7 +865,7 @@
                                                 ClipToBounds="True">
                                             <Image x:Name="imgDetalleAlojamiento"
                                                    Stretch="UniformToFill"
-                                                   Source="/Resources/Images/bungalow1.jpg"/>
+                                                   Source="pack://application:,,,/Resources/Images/bungalow1.jpg"/>
                                         </Border>
 
                                         <!-- Título y Estado -->

@@ -60,22 +60,20 @@
                         <!-- CAMPO 1: USUARIO -->
                         <Label Content="Usuario *" Target="{Binding ElementName=txtUsuario}"/>
                         <Grid Margin="0,2,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="34"/>
-                            </Grid.ColumnDefinitions>
-
                             <TextBox x:Name="txtUsuario"
-                                     Grid.Column="0"
                                      TabIndex="1"
+                                     Padding="10,6,36,6"
+                                     HorizontalAlignment="Stretch"
+                                     TextChanged="txtUsuario_TextChanged"
                                      KeyDown="txtUsuario_KeyDown"
                                      ToolTip="Introduzca su nombre de usuario (ej. mgarcia o admin)"/>
 
                             <Image x:Name="imgCheckUsuario"
-                                   Grid.Column="1"
-                                   Width="22" Height="22"
+                                   Width="20" Height="20"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   IsHitTestVisible="False"
                                    Visibility="Hidden"/>
                         </Grid>
                         <TextBlock Text="Ej.: mgarcia (o admin)"
@@ -86,23 +84,21 @@
                         <!-- CAMPO 2: CONTRASEÑA -->
                         <Label Content="Contraseña *" Target="{Binding ElementName=passContrasena}"/>
                         <Grid Margin="0,2,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="34"/>
-                            </Grid.ColumnDefinitions>
-
                             <PasswordBox x:Name="passContrasena"
-                                         Grid.Column="0"
                                          TabIndex="2"
+                                         Padding="10,6,36,6"
+                                         HorizontalAlignment="Stretch"
+                                         PasswordChanged="passContrasena_PasswordChanged"
                                          KeyDown="passContrasena_KeyDown"
                                          KeyUp="passContrasena_KeyUp"
                                          ToolTip="Introduzca su contraseña de acceso"/>
 
                             <Image x:Name="imgCheckContrasena"
-                                   Grid.Column="1"
-                                   Width="22" Height="22"
+                                   Width="20" Height="20"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   IsHitTestVisible="False"
                                    Visibility="Hidden"/>
                         </Grid>
 
@@ -130,7 +126,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Image Grid.Column="0"
-                                       Source="/Resources/Images/alert.png"
+                                       Source="pack://application:,,,/Resources/Images/alert.png"
                                        Width="26" Height="26"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center"/>

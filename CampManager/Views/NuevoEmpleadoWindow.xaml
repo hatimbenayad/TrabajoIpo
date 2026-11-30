@@ -171,7 +171,7 @@
                                 Background="#1e293b">
                             <Image x:Name="imgFotoPreview"
                                    Stretch="UniformToFill"
-                                   Source="/Resources/Images/avatar_marta.png"/>
+                                   Source="pack://application:,,,/Resources/Images/avatar_marta.png"/>
                         </Border>
 
                         <StackPanel Grid.Column="2" VerticalAlignment="Center">

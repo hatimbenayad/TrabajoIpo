@@ -31,6 +31,18 @@ namespace CampManager
             ActualizarMetricasDashboard();
         }
 
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (dgModuloReservas != null && dgModuloReservas.Items.Count > 0 && dgModuloReservas.SelectedIndex < 0)
+                dgModuloReservas.SelectedIndex = 0;
+            if (dgModuloAlojamientos != null && dgModuloAlojamientos.Items.Count > 0 && dgModuloAlojamientos.SelectedIndex < 0)
+                dgModuloAlojamientos.SelectedIndex = 0;
+            if (dgModuloEmpleados != null && dgModuloEmpleados.Items.Count > 0 && dgModuloEmpleados.SelectedIndex < 0)
+                dgModuloEmpleados.SelectedIndex = 0;
+            if (dgModuloActividades != null && dgModuloActividades.Items.Count > 0 && dgModuloActividades.SelectedIndex < 0)
+                dgModuloActividades.SelectedIndex = 0;
+        }
+
         private void CargarDatosUsuario()
         {
             var u = DataService.Instance.UsuarioLogueado;
@@ -110,6 +122,7 @@ namespace CampManager
 
         private void Filtro_Changed(object sender, EventArgs e)
         {
+            if (!IsLoaded) return;
             _reservasView?.Refresh();
         }
 
@@ -126,6 +139,8 @@ namespace CampManager
 
         private void dgModuloReservas_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (!IsLoaded || btnVerDetalleReserva == null || txtReservaSeleccionadaTitulo == null) return;
+
             if (dgModuloReservas.SelectedItem is Reserva r)
             {
                 btnVerDetalleReserva.IsEnabled = true;
@@ -277,6 +292,7 @@ namespace CampManager
 
         private void FiltroAlojamiento_Changed(object sender, EventArgs e)
         {
+            if (!IsLoaded) return;
             _alojamientosView?.Refresh();
         }
 
@@ -291,6 +307,8 @@ namespace CampManager
 
         private void dgModuloAlojamientos_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (!IsLoaded || pnlAlojamientoSinSeleccion == null || pnlAlojamientoConSeleccion == null) return;
+
             if (dgModuloAlojamientos.SelectedItem is Alojamiento a)
             {
                 pnlAlojamientoSinSeleccion.Visibility = Visibility.Collapsed;
@@ -310,11 +328,16 @@ namespace CampManager
 
                 try
                 {
-                    imgDetalleAlojamiento.Source = new BitmapImage(new Uri(a.FotoPrincipal, UriKind.RelativeOrAbsolute));
+                    string ruta = a.FotoPrincipal.TrimStart('/');
+                    imgDetalleAlojamiento.Source = new BitmapImage(new Uri($"pack://application:,,,/{ruta}"));
                 }
                 catch
                 {
-                    imgDetalleAlojamiento.Source = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/bungalow1.jpg"));
+                    try
+                    {
+                        imgDetalleAlojamiento.Source = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/bungalow1.jpg"));
+                    }
+                    catch { }
                 }
 
                 if (a is Parcela p)
@@ -471,6 +494,7 @@ namespace CampManager
 
         private void FiltroEmpleado_Changed(object sender, EventArgs e)
         {
+            if (!IsLoaded) return;
             _empleadosView?.Refresh();
         }
 
@@ -484,6 +508,8 @@ namespace CampManager
 
         private void dgModuloEmpleados_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (!IsLoaded || pnlEmpleadoSinSeleccion == null || pnlEmpleadoConSeleccion == null) return;
+
             if (dgModuloEmpleados.SelectedItem is Empleado emp)
             {
                 pnlEmpleadoSinSeleccion.Visibility = Visibility.Collapsed;
@@ -503,11 +529,16 @@ namespace CampManager
 
                 try
                 {
-                    imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri(emp.Foto, UriKind.RelativeOrAbsolute));
+                    string ruta = emp.Foto.TrimStart('/');
+                    imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri($"pack://application:,,,/{ruta}"));
                 }
                 catch
                 {
-                    imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/avatar_marta.png"));
+                    try
+                    {
+                        imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/avatar_marta.png"));
+                    }
+                    catch { }
                 }
             }
             else
@@ -604,6 +635,7 @@ namespace CampManager
 
         private void FiltroActividad_Changed(object sender, EventArgs e)
         {
+            if (!IsLoaded) return;
             _actividadesView?.Refresh();
         }
 
@@ -618,6 +650,8 @@ namespace CampManager
 
         private void dgModuloActividades_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (!IsLoaded || pnlActividadSinSeleccion == null || pnlActividadConSeleccion == null) return;
+
             if (dgModuloActividades.SelectedItem is Actividad act)
             {
                 pnlActividadSinSeleccion.Visibility = Visibility.Collapsed;
@@ -684,6 +718,9 @@ namespace CampManager
 
         private void ActualizarMetricasDashboard()
         {
+            if (txtKpiLlegadas == null || txtKpiSalidas == null || txtKpiLibres == null || txtKpiActividades == null)
+                return;
+
             int confirmadas = DataService.Instance.Reservas.Count(r => r.Estado == "Confirmada");
             int libres = DataService.Instance.Alojamientos.Count(a => a.Estado == "Libre");
             int actividadesHoy = DataService.Instance.Actividades.Count;
