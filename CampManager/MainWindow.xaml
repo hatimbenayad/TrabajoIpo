@@ -641,30 +641,349 @@
                     </Border>
                 </Grid>
 
-                <!-- 3. PANEL ALOJAMIENTOS -->
+                <!-- 3. PANEL ALOJAMIENTOS (BOCETO 06: MASTER-DETAIL CON FILTROS) -->
                 <Grid x:Name="pnlAlojamientos" Visibility="Collapsed">
-                    <Border Background="{StaticResource BrushBgCard}"
+                    <Grid.RowDefinitions>
+                        <!-- Cabecera de módulo con botones de acción -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Barra de filtros -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Área de trabajo Master-Detail (Tabla + Ficha) -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- CABECERA -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Gestión Integral de Alojamientos"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#ffffff"/>
+                            <TextBlock Text="Catálogo unificado de parcelas y bungalows con consulta de disponibilidad, dotaciones y galería"
+                                       FontSize="12"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <!-- Botones de alta para Parcela y Bungalow -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="btnNuevaParcela"
+                                    Content="🏕️ + Nueva parcela"
+                                    Style="{StaticResource BtnSecondary}"
+                                    Margin="0,0,10,0"
+                                    Click="btnNuevaParcela_Click"
+                                    ToolTip="Registrar una nueva parcela de acampada o autocaravana"/>
+
+                            <Button x:Name="btnNuevoBungalow"
+                                    Content="🏡 + Nuevo bungalow"
+                                    Style="{StaticResource BtnPrimary}"
+                                    Click="btnNuevoBungalow_Click"
+                                    ToolTip="Registrar un nuevo bungalow o cabaña equipada"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- BARRA DE FILTROS (BOCETO 06) -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BrushBgCard}"
                             BorderBrush="{StaticResource BrushBorder}"
                             BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="20">
-                        <StackPanel>
-                            <TextBlock Text="Módulo de Alojamientos (Parcelas &amp; Bungalows)" FontSize="18" FontWeight="Bold" Foreground="#ffffff"/>
-                            <TextBlock Text="Listado integral con filtros de disponibilidad y formularios especializados en la Fase 5."
-                                       Foreground="{StaticResource BrushTextMuted}" Margin="0,4,0,16"/>
-                            <DataGrid ItemsSource="{Binding Alojamientos}" Height="400">
+                            CornerRadius="10"
+                            Padding="16,12"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <!-- Buscador -->
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="14"/>
+                                <!-- Tipo -->
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="14"/>
+                                <!-- Estado -->
+                                <ColumnDefinition Width="1.4*"/>
+                                <ColumnDefinition Width="14"/>
+                                <!-- Botón Limpiar -->
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Buscador texto -->
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="🔍 Buscar por código o nombre:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <TextBox x:Name="txtFiltroAlojamiento"
+                                     Grid.Row="1" Grid.Column="0"
+                                     Height="36"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     TextChanged="FiltroAlojamiento_Changed"/>
+
+                            <!-- Filtro Tipo -->
+                            <TextBlock Grid.Row="0" Grid.Column="2"
+                                       Text="🏷️ Tipo de alojamiento:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroTipoAlojamiento"
+                                      Grid.Row="1" Grid.Column="2"
+                                      SelectedIndex="0"
+                                      SelectionChanged="FiltroAlojamiento_Changed">
+                                <ComboBoxItem Content="Todos los tipos"/>
+                                <ComboBoxItem Content="Parcela"/>
+                                <ComboBoxItem Content="Bungalow"/>
+                            </ComboBox>
+
+                            <!-- Filtro Estado -->
+                            <TextBlock Grid.Row="0" Grid.Column="4"
+                                       Text="📊 Estado de disponibilidad:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroEstadoAlojamiento"
+                                      Grid.Row="1" Grid.Column="4"
+                                      SelectedIndex="0"
+                                      SelectionChanged="FiltroAlojamiento_Changed">
+                                <ComboBoxItem Content="Todos los estados"/>
+                                <ComboBoxItem Content="Libre"/>
+                                <ComboBoxItem Content="Ocupado"/>
+                                <ComboBoxItem Content="En reparación"/>
+                                <ComboBoxItem Content="Pendiente de limpieza"/>
+                            </ComboBox>
+
+                            <!-- Botón Limpiar -->
+                            <Button x:Name="btnLimpiarFiltrosAlojamiento"
+                                    Grid.Row="1" Grid.Column="6"
+                                    Content="Limpiar"
+                                    Style="{StaticResource BtnSecondary}"
+                                    Height="36"
+                                    Padding="14,0"
+                                    Click="btnLimpiarFiltrosAlojamiento_Click"
+                                    ToolTip="Restablecer filtros de alojamientos"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- PATRÓN MASTER-DETAIL (SESIÓN 5 / BOCETO 06) -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <!-- Columna 0: Master (Tabla de alojamientos) -->
+                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="14"/>
+                            <!-- Columna 1: Detail (Ficha de inspección interactiva) -->
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- MASTER: DATAGRID -->
+                        <Border Grid.Column="0"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12">
+                            <DataGrid x:Name="dgModuloAlojamientos"
+                                      SelectionChanged="dgModuloAlojamientos_SelectionChanged">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="90"/>
-                                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="150"/>
-                                    <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="100"/>
-                                    <DataGridTextColumn Header="Categoría" Binding="{Binding Categoria}" Width="120"/>
-                                    <DataGridTextColumn Header="Tamaño (m²)" Binding="{Binding TamanoM2}" Width="110"/>
-                                    <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="120"/>
-                                    <DataGridTextColumn Header="Tarifa" Binding="{Binding TarifaPrincipalFormateada}" Width="140"/>
+                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="80"/>
+                                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="135"/>
+                                    <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="85"/>
+                                    <DataGridTextColumn Header="Categoría" Binding="{Binding Categoria}" Width="95"/>
+                                    <DataGridTextColumn Header="Superficie" Binding="{Binding TamanoM2, StringFormat={}{0} m²}" Width="85"/>
+                                    <DataGridTextColumn Header="Tarifa" Binding="{Binding TarifaPrincipalFormateada}" Width="125"/>
+
+                                    <!-- Chip Estado -->
+                                    <DataGridTemplateColumn Header="Estado" Width="125">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="12"
+                                                        Padding="8,3"
+                                                        HorizontalAlignment="Left"
+                                                        Background="#1e293b"
+                                                        BorderBrush="{Binding EstadoBadgeColor}"
+                                                        BorderThickness="1">
+                                                    <TextBlock Text="{Binding Estado}"
+                                                               Foreground="{Binding EstadoBadgeColor}"
+                                                               FontSize="11"
+                                                               FontWeight="Bold"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+
+                        <!-- DETAIL: FICHA DE INSPECCIÓN DEL ALOJAMIENTO -->
+                        <Border Grid.Column="2"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16">
+                            <Grid>
+                                <!-- Estado sin selección -->
+                                <StackPanel x:Name="pnlAlojamientoSinSeleccion"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+                                    <TextBlock Text="🏡" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Ningún alojamiento seleccionado"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="#ffffff"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Haga clic en cualquier fila de la tabla para ver su ficha técnica, fotografías y servicios."
+                                               FontSize="12"
+                                               Foreground="{StaticResource BrushTextMuted}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"
+                                               MaxWidth="240"
+                                               Margin="0,6,0,0"/>
+                                </StackPanel>
+
+                                <!-- Ficha activa con selección -->
+                                <ScrollViewer x:Name="pnlAlojamientoConSeleccion"
+                                              Visibility="Collapsed"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <!-- Imagen de cabecera -->
+                                        <Border CornerRadius="8"
+                                                BorderBrush="{StaticResource BrushBorder}"
+                                                BorderThickness="1"
+                                                Height="140"
+                                                Margin="0,0,0,12"
+                                                ClipToBounds="True">
+                                            <Image x:Name="imgDetalleAlojamiento"
+                                                   Stretch="UniformToFill"
+                                                   Source="/Resources/Images/bungalow1.jpg"/>
+                                        </Border>
+
+                                        <!-- Título y Estado -->
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock x:Name="txtDetalleAlojamientoNombre"
+                                                           Text="Bungalow B-04"
+                                                           FontSize="16"
+                                                           FontWeight="Bold"
+                                                           Foreground="#ffffff"/>
+                                                <TextBlock x:Name="txtDetalleTipoCategoria"
+                                                           Text="Bungalow · Familiar (45 m²)"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource BrushTextMuted}"/>
+                                            </StackPanel>
+
+                                            <Border x:Name="badgeDetalleEstado"
+                                                    Grid.Column="1"
+                                                    CornerRadius="12"
+                                                    Padding="10,4"
+                                                    VerticalAlignment="Center"
+                                                    Background="#1e293b"
+                                                    BorderBrush="{StaticResource BrushSuccess}"
+                                                    BorderThickness="1">
+                                                <TextBlock x:Name="txtDetalleEstadoTexto"
+                                                           Text="Libre"
+                                                           Foreground="{StaticResource BrushSuccess}"
+                                                           FontSize="11"
+                                                           FontWeight="Bold"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Separador -->
+                                        <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,12"/>
+
+                                        <!-- Datos técnicos -->
+                                        <TextBlock Text="INFORMACIÓN TÉCNICA"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Código:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleCodigo" Grid.Row="0" Grid.Column="1" Text="B-04" Foreground="#ffffff" FontWeight="SemiBold" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Ubicación:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleUbicacion" Grid.Row="1" Grid.Column="1" Text="Zona centro" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Superficie:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleSuperficie" Grid.Row="2" Grid.Column="1" Text="45 m²" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Tarifa:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleTarifa" Grid.Row="3" Grid.Column="1" Text="85 € / noche" Foreground="{StaticResource BrushPrimaryLight}" FontWeight="Bold" Margin="0,2,0,2"/>
+                                        </Grid>
+
+                                        <!-- Dotaciones y características -->
+                                        <TextBlock Text="SERVICIOS Y EQUIPAMIENTO"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+
+                                        <Border Background="#0f172a"
+                                                BorderBrush="{StaticResource BrushBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="10"
+                                                Margin="0,0,0,14">
+                                            <TextBlock x:Name="txtDetalleDotaciones"
+                                                       Text="• Wi-Fi alta velocidad&#x0a;• Microondas y menaje&#x0a;• Toallas y sábanas incluidas"
+                                                       FontSize="12"
+                                                       Foreground="#ffffff"
+                                                       LineHeight="18"/>
+                                        </Border>
+
+                                        <!-- Acciones sobre el alojamiento -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button x:Name="btnCambiarEstadoAlojamiento"
+                                                    Grid.Column="0"
+                                                    Content="🔄 Cambiar estado..."
+                                                    Style="{StaticResource BtnSecondary}"
+                                                    Click="btnCambiarEstadoAlojamiento_Click"
+                                                    ToolTip="Modificar el estado de disponibilidad actual"/>
+
+                                            <Button x:Name="btnEliminarAlojamiento"
+                                                    Grid.Column="2"
+                                                    Content="🗑️ Eliminar"
+                                                    Style="{StaticResource BtnSecondary}"
+                                                    Click="btnEliminarAlojamiento_Click"
+                                                    ToolTip="Dar de baja este alojamiento con confirmación previa"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
 
                 <!-- 4. PANEL EMPLEADOS -->

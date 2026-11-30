@@ -4,6 +4,8 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CampManager.Models;
 using CampManager.Services;
 using CampManager.Views;
@@ -13,6 +15,7 @@ namespace CampManager
     public partial class MainWindow : Window
     {
         private ICollectionView? _reservasView;
+        private ICollectionView? _alojamientosView;
 
         public MainWindow()
         {
@@ -20,6 +23,7 @@ namespace CampManager
             DataContext = DataService.Instance;
             CargarDatosUsuario();
             ConfigurarVistaReservas();
+            ConfigurarVistaAlojamientos();
             ActualizarMetricasDashboard();
         }
 
@@ -37,6 +41,8 @@ namespace CampManager
                 txtCargoYAcceso.Text = "Gestora del complejo · Último acceso: 05/10/2026, 09:12";
             }
         }
+
+        // ==================== MÓDULO DE RESERVAS (BOCETOS 03, 04, 05) ====================
 
         private void ConfigurarVistaReservas()
         {
@@ -218,6 +224,210 @@ namespace CampManager
                     MessageBoxImage.Information);
             }
         }
+
+        // ==================== MÓDULO DE ALOJAMIENTOS (BOCETO 06: MASTER-DETAIL) ====================
+
+        private void ConfigurarVistaAlojamientos()
+        {
+            _alojamientosView = CollectionViewSource.GetDefaultView(DataService.Instance.Alojamientos);
+            if (_alojamientosView != null)
+            {
+                _alojamientosView.Filter = FiltroAlojamientosPredicado;
+                dgModuloAlojamientos.ItemsSource = _alojamientosView;
+            }
+        }
+
+        private bool FiltroAlojamientosPredicado(object item)
+        {
+            if (item is not Alojamiento a)
+                return false;
+
+            // 1. Buscador por código o nombre
+            if (!string.IsNullOrWhiteSpace(txtFiltroAlojamiento?.Text))
+            {
+                string query = txtFiltroAlojamiento.Text.Trim();
+                bool coincide = (a.Codigo != null && a.Codigo.Contains(query, StringComparison.OrdinalIgnoreCase)) ||
+                                (a.Nombre != null && a.Nombre.Contains(query, StringComparison.OrdinalIgnoreCase));
+                if (!coincide)
+                    return false;
+            }
+
+            // 2. Filtro Tipo
+            if (cbFiltroTipoAlojamiento?.SelectedIndex > 0 && cbFiltroTipoAlojamiento.SelectedItem is ComboBoxItem itemTipo)
+            {
+                string tipoSel = itemTipo.Content.ToString() ?? "";
+                if (!string.Equals(a.Tipo, tipoSel, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            // 3. Filtro Estado
+            if (cbFiltroEstadoAlojamiento?.SelectedIndex > 0 && cbFiltroEstadoAlojamiento.SelectedItem is ComboBoxItem itemEstado)
+            {
+                string estadoSel = itemEstado.Content.ToString() ?? "";
+                if (!string.Equals(a.Estado, estadoSel, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void FiltroAlojamiento_Changed(object sender, EventArgs e)
+        {
+            _alojamientosView?.Refresh();
+        }
+
+        private void btnLimpiarFiltrosAlojamiento_Click(object sender, RoutedEventArgs e)
+        {
+            if (txtFiltroAlojamiento != null) txtFiltroAlojamiento.Text = string.Empty;
+            if (cbFiltroTipoAlojamiento != null) cbFiltroTipoAlojamiento.SelectedIndex = 0;
+            if (cbFiltroEstadoAlojamiento != null) cbFiltroEstadoAlojamiento.SelectedIndex = 0;
+
+            _alojamientosView?.Refresh();
+        }
+
+        private void dgModuloAlojamientos_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dgModuloAlojamientos.SelectedItem is Alojamiento a)
+            {
+                pnlAlojamientoSinSeleccion.Visibility = Visibility.Collapsed;
+                pnlAlojamientoConSeleccion.Visibility = Visibility.Visible;
+
+                txtDetalleAlojamientoNombre.Text = a.Nombre;
+                txtDetalleTipoCategoria.Text = $"{a.Tipo} · {a.Categoria} ({a.TamanoM2} m²)";
+                txtDetalleEstadoTexto.Text = a.Estado;
+
+                var brush = new BrushConverter().ConvertFromString(a.EstadoBadgeColor) as Brush ?? Brushes.SlateGray;
+                badgeDetalleEstado.BorderBrush = brush;
+                txtDetalleEstadoTexto.Foreground = brush;
+
+                txtDetalleCodigo.Text = a.Codigo;
+                txtDetalleUbicacion.Text = a.Ubicacion;
+                txtDetalleSuperficie.Text = $"{a.TamanoM2} m²";
+
+                try
+                {
+                    imgDetalleAlojamiento.Source = new BitmapImage(new Uri(a.FotoPrincipal, UriKind.RelativeOrAbsolute));
+                }
+                catch
+                {
+                    imgDetalleAlojamiento.Source = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/bungalow1.jpg"));
+                }
+
+                if (a is Parcela p)
+                {
+                    txtDetalleTarifa.Text = p.TarifasCompletasFormateadas;
+                    txtDetalleDotaciones.Text =
+                        $"• Dotaciones: {p.ResumenCaracteristicas}\n" +
+                        $"• Toma eléctrica: {(p.TieneElectricidad ? "Sí (220V / 16A)" : "No")}\n" +
+                        $"• Toma de agua: {(p.TieneTomaAgua ? "Sí (individual)" : "No")}\n" +
+                        $"• Desagüe propio: {(p.TieneDesague ? "Sí" : "No")}\n" +
+                        $"• Sombra: {(p.TieneZonaSombra ? "Arbolada natural" : "Sin sombra")}\n" +
+                        $"• Delimitación: {(p.DelimitadaPorSetos ? "Setos vegetales" : "Abierta")}";
+                }
+                else if (a is Bungalow b)
+                {
+                    txtDetalleTarifa.Text = $"{b.PrecioPorNoche:C0} / noche (Estancia mín. {b.EstanciaMinimaNoches} noches)";
+                    txtDetalleDotaciones.Text =
+                        $"• Capacidad máx: {b.CapacidadMaxima} ocupantes\n" +
+                        $"• Descripción: {b.Descripcion}\n" +
+                        $"• Wi-Fi alta velocidad: {(b.TieneWiFi ? "Sí" : "No")}\n" +
+                        $"• Cocina y menaje: {(b.TieneMenaje ? "Sí" : "No")}\n" +
+                        $"• Microondas y electrod.: {(b.TieneMicroondas ? "Sí" : "No")}\n" +
+                        $"• Ropa de cama: {(b.TieneRopaCama ? "Sí" : "No")}\n" +
+                        $"• Juego de toallas: {(b.TieneToallas ? "Sí" : "No")}";
+                }
+            }
+            else
+            {
+                pnlAlojamientoSinSeleccion.Visibility = Visibility.Visible;
+                pnlAlojamientoConSeleccion.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void btnNuevaParcela_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new NuevaParcelaWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                _alojamientosView?.Refresh();
+                ActualizarMetricasDashboard();
+                if (dialog.ParcelaCreada != null)
+                {
+                    dgModuloAlojamientos.SelectedItem = dialog.ParcelaCreada;
+                    dgModuloAlojamientos.ScrollIntoView(dialog.ParcelaCreada);
+                }
+            }
+        }
+
+        private void btnNuevoBungalow_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new NuevoBungalowWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                _alojamientosView?.Refresh();
+                ActualizarMetricasDashboard();
+                if (dialog.BungalowCreado != null)
+                {
+                    dgModuloAlojamientos.SelectedItem = dialog.BungalowCreado;
+                    dgModuloAlojamientos.ScrollIntoView(dialog.BungalowCreado);
+                }
+            }
+        }
+
+        private void btnCambiarEstadoAlojamiento_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgModuloAlojamientos.SelectedItem is not Alojamiento a)
+                return;
+
+            // Ciclar estado secuencialmente: Libre -> Ocupado -> Pendiente de limpieza -> En reparación -> Libre
+            string nuevoEstado = a.Estado switch
+            {
+                "Libre" => "Ocupado",
+                "Ocupado" => "Pendiente de limpieza",
+                "Pendiente de limpieza" => "En reparación",
+                "En reparación" => "Libre",
+                _ => "Libre"
+            };
+
+            a.Estado = nuevoEstado;
+            _alojamientosView?.Refresh();
+            ActualizarMetricasDashboard();
+            dgModuloAlojamientos_SelectionChanged(this, null!);
+
+            MessageBox.Show(
+                $"El estado de disponibilidad de '{a.Nombre}' ha cambiado a: '{nuevoEstado}'.",
+                "Estado actualizado — CampManager",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+        private void btnEliminarAlojamiento_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgModuloAlojamientos.SelectedItem is not Alojamiento a)
+                return;
+
+            var confirmacion = MessageBox.Show(
+                $"¿Está seguro de que desea eliminar el alojamiento '{a.Nombre}' ({a.Codigo})?\n\nEsta operación dará de baja permanente el alojamiento del complejo turístico.",
+                "Confirmar baja de alojamiento",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirmacion == MessageBoxResult.Yes)
+            {
+                DataService.Instance.Alojamientos.Remove(a);
+                _alojamientosView?.Refresh();
+                ActualizarMetricasDashboard();
+                dgModuloAlojamientos_SelectionChanged(this, null!);
+
+                MessageBox.Show(
+                    $"El alojamiento '{a.Nombre}' ha sido dado de baja satisfactoriamente.",
+                    "Alojamiento eliminado",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        // ==================== DASHBOARD Y NAVEGACIÓN ====================
 
         private void ActualizarMetricasDashboard()
         {
