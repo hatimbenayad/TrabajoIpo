@@ -32,6 +32,17 @@
         <!-- Tipografía por defecto -->
         <FontFamily x:Key="FontMain">Segoe UI, Helvetica Neue, Arial</FontFamily>
 
+        <!-- Plantilla Global de Error de Validación (IPO AdornedElementPlaceholder) -->
+        <ControlTemplate x:Key="ValidacionErrorTemplate">
+            <DockPanel LastChildFill="True">
+                <Border BorderBrush="{StaticResource BrushDanger}"
+                        BorderThickness="1.5"
+                        CornerRadius="6">
+                    <AdornedElementPlaceholder x:Name="adornerPlaceholder"/>
+                </Border>
+            </DockPanel>
+        </ControlTemplate>
+
         <!-- Estilo General para TextBox con Triggers de Foco y Hover (IPO S4) -->
         <Style TargetType="TextBox">
             <Setter Property="FontFamily" Value="{StaticResource FontMain}"/>
@@ -42,6 +53,7 @@
             <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}"/>
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ValidacionErrorTemplate}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">

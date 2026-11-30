@@ -1,0 +1,82 @@
+========================================================================
+             CampManager — Complejo Turístico Rural
+========================================================================
+Práctica de Interacción Persona-Ordenador I (IPO 1) — Curso 2026/2027
+Escuela Superior de Informática de Ciudad Real (ESI - UCLM)
+Grupo Docente: Grupo CHICO (Computer-Human Interaction & Collaboration)
+========================================================================
+
+1. INTEGRANTES DEL GRUPO DE PRÁCTICAS
+------------------------------------------------------------------------
+• Hatim Ben Ayad
+• Felipe Dionisio Becerra Sangeorzan
+
+Repositorio GitHub del proyecto:
+https://github.com/hatimbenayad/TrabajoIpo
+
+
+2. CREDENCIALES DE AUTENTICACIÓN (LOGIN)
+------------------------------------------------------------------------
+Para acceder a la aplicación desde la ventana de autenticación (LoginWindow),
+utilice cualquiera de las siguientes cuentas de prueba preconfiguradas:
+
+Cuenta 1 (Gestora del Complejo - Cuenta Principal):
+  • Usuario:    mgarcia
+  • Contraseña: 123
+  • Perfil:     Marta García (Gestora del complejo)
+  • Notas:      Cuenta por defecto con avatar y último acceso histórico.
+
+Cuenta 2 (Administrador del Complejo):
+  • Usuario:    admin
+  • Contraseña: ipo
+  • Perfil:     Hatim Ben Ayad (Administrador del complejo)
+
+
+3. REQUISITOS DE EJECUCIÓN Y ENTORNO TÉCNICO
+------------------------------------------------------------------------
+• Sistema Operativo: Windows 10 / Windows 11 (x64 / ARM64).
+• Entorno de Ejecución: .NET 8.0 SDK / Runtime (LTS).
+• Solución: CampManager.sln (compatible con Visual Studio 2022 o CLI dotnet).
+• Compilación y arranque desde terminal:
+    dotnet restore
+    dotnet build
+    dotnet run --project CampManager
+
+
+4. RESUMEN DE MÓDULOS IMPLEMENTADOS (HITO 1 A HITO 2)
+------------------------------------------------------------------------
+1. Ventana de Login (LoginWindow):
+   - Validación foveal interactiva inmediata con iconos check/cross.
+   - Navegación ágil mediante teclado (tecla Intro entre campos).
+   - Panel de alerta de error con botón "Entendido" manteniendo el usuario intacto.
+
+2. Shell Principal y Dashboard (MainWindow):
+   - Barra lateral persistente con los 6 módulos y botón de cierre de sesión seguro.
+   - Cabecera con datos del usuario activo, avatar circular y fecha del último acceso.
+   - 4 Tarjetas de Indicadores Clave del día (Llegadas, Salidas, Libres, Actividades).
+   - Tabla de próximas reservas prioritarias con accesos directos.
+
+3. Módulo de Reservas (Bocetos 04 y 05):
+   - Buscador predictivo en tiempo real por cliente, código o alojamiento.
+   - Filtro por rango de fechas (desde/hasta) y desplegables por tipo y estado.
+   - Formulario modal "Nueva Reserva" con comprobación interactiva de disponibilidad.
+   - Ficha detallada y cancelación de reservas con diálogo de confirmación.
+
+4. Módulo de Alojamientos (Bocetos 06, 06-Parcela y 06-Bungalow):
+   - Patrón Master-Detail con tabla a la izquierda y ficha técnica con foto a la derecha.
+   - Formulario modal para Parcela (tarifas estacionales y acometidas).
+   - Formulario modal para Bungalow (equipamiento y carga de fotos vía OpenFileDialog).
+   - Cambio de estado secuencial (Libre, Ocupado, Limpieza, Reparación) y baja.
+
+5. Módulo de Empleados / Guías y Monitores (Bocetos 07 y 08):
+   - Master-Detail con miniatura de avatar y filtro por idiomas.
+   - Formulario modal "Nuevo Empleado" con carga de foto reciente vía OpenFileDialog.
+   - Ficha técnica completa con idiomas, titulaciones y restricciones de turno.
+
+6. Módulo de Actividades de Animación (Bocetos 09 y 10):
+   - Catálogo de ocio con filtros por público (Niños/Adultos) y zonas del camping.
+   - Formulario modal "Nueva Actividad" con asignación de monitor, cupos y tarifas.
+
+7. Centro de Ayuda Navegable y Acerca de (Bocetos 11 y 12):
+   - Menú de 6 secciones con manual de usuario paso a paso y atajos ergonómicos.
+   - Diálogo modal "Acerca de CampManager" con información formal de autoría.
