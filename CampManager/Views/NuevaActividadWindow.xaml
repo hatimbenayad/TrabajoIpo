@@ -1,0 +1,333 @@
+<Window x:Class="CampManager.Views.NuevaActividadWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nueva Actividad — CampManager"
+        Height="780" Width="700"
+        MinHeight="660" MinWidth="600"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BrushBgDark}"
+        Foreground="#ffffff">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <!-- Cabecera -->
+            <RowDefinition Height="Auto"/>
+            <!-- Formulario scrollable -->
+            <RowDefinition Height="*"/>
+            <!-- Alerta foveal -->
+            <RowDefinition Height="Auto"/>
+            <!-- Botonera -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- CABECERA -->
+        <Border Grid.Row="0"
+                BorderBrush="{StaticResource BrushBorder}"
+                BorderThickness="0,0,0,1"
+                Padding="0,0,0,14"
+                Margin="0,0,0,16">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🎯" FontSize="22" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Alta de Actividad de Animación y Ocio"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#ffffff"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="Especifique los datos de la sesión, monitores asignados, cupos de plazas, horarios y tarifas de inscripción."
+                           FontSize="12"
+                           Foreground="{StaticResource BrushTextMuted}"
+                           Margin="32,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- FORMULARIO SCROLLABLE (3 GROUPBOX GESTALT) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
+            <StackPanel>
+
+                <!-- 1. DATOS DE LA ACTIVIDAD Y UBICACIÓN (BOCETO 10) -->
+                <GroupBox Header="1. Identificación, Destinatarios y Ubicación">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Nombre de la actividad -->
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Text="Nombre de la actividad *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtNombre"
+                                 Grid.Row="1" Grid.Column="0"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+
+                        <!-- Destinatarios (Niños, Adultos, Ambos) -->
+                        <TextBlock Grid.Row="0" Grid.Column="2"
+                                   Text="Destinatarios / Público objetivo *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4"/>
+                        <ComboBox x:Name="cbDestinatarios"
+                                  Grid.Row="1" Grid.Column="2"
+                                  SelectedIndex="0">
+                            <ComboBoxItem Content="Ambos"/>
+                            <ComboBoxItem Content="Niños"/>
+                            <ComboBoxItem Content="Adultos"/>
+                        </ComboBox>
+
+                        <!-- Zona del camping (Jardín, Piscina, Sala multiusos, Entrada) -->
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                   Text="Zona del camping *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,4"/>
+                        <ComboBox x:Name="cbZona"
+                                  Grid.Row="3" Grid.Column="0"
+                                  SelectedIndex="0">
+                            <ComboBoxItem Content="Jardín"/>
+                            <ComboBoxItem Content="Piscina"/>
+                            <ComboBoxItem Content="Sala multiusos"/>
+                            <ComboBoxItem Content="Entrada"/>
+                        </ComboBox>
+
+                        <!-- Monitores Asignados -->
+                        <TextBlock Grid.Row="2" Grid.Column="2"
+                                   Text="Monitor / Guía responsable *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,4"/>
+                        <ComboBox x:Name="cbMonitores"
+                                  Grid.Row="3" Grid.Column="2"
+                                  SelectedIndex="0">
+                            <ComboBoxItem Content="Laura Sánchez"/>
+                            <ComboBoxItem Content="Marcos Ruiz"/>
+                            <ComboBoxItem Content="Sara López"/>
+                        </ComboBox>
+
+                        <!-- Descripción -->
+                        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                                   Text="Descripción de la actividad *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,4"/>
+                        <TextBox x:Name="txtDescripcion"
+                                 Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3"
+                                 Height="50"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="8"
+                                 Text="Taller dinámico al aire libre para disfrutar del entorno natural del camping."/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- 2. PROGRAMACIÓN, HORARIOS Y CUPOS (BOCETO 10) -->
+                <GroupBox Header="2. Programación, Horarios y Plazas">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Días de realización -->
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Text="Días de la semana *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtDias"
+                                 Grid.Row="1" Grid.Column="0"
+                                 Text="Lunes y Miércoles"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+
+                        <!-- Horario -->
+                        <TextBlock Grid.Row="0" Grid.Column="2"
+                                   Text="Horario (inicio y fin) *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtHorario"
+                                 Grid.Row="1" Grid.Column="2"
+                                 Text="10:00 - 11:30"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+
+                        <!-- Cupo mínimo y máximo -->
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                   Text="Cupo mínimo de plazas *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,4"/>
+                        <TextBox x:Name="txtCupoMinimo"
+                                 Grid.Row="3" Grid.Column="0"
+                                 Text="4"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="2"
+                                   Text="Cupo máximo de plazas *"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,4"/>
+                        <TextBox x:Name="txtCupoMaximo"
+                                 Grid.Row="3" Grid.Column="2"
+                                 Text="15"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+
+                        <!-- Materiales y equipamiento -->
+                        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
+                                   Text="Materiales o equipamiento necesario:"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,10,0,4"/>
+                        <TextBox x:Name="txtMateriales"
+                                 Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"
+                                 Text="Ropa deportiva cómoda, calzado cerrado, agua y gorra para el sol."/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- 3. PRECIOS Y TARIFAS (BOCETO 10) -->
+                <GroupBox Header="3. Precios de Inscripción (Obligatorio indicar al menos uno)">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Precio por hora -->
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Text="Precio por hora (€):"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtPrecioHora"
+                                 Grid.Row="1" Grid.Column="0"
+                                 Text="5"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+
+                        <!-- Precio por mes -->
+                        <TextBlock Grid.Row="0" Grid.Column="2"
+                                   Text="Precio por mes / abono (€):"
+                                   Foreground="{StaticResource BrushTextMuted}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtPrecioMes"
+                                 Grid.Row="1" Grid.Column="2"
+                                 Text="30"
+                                 Height="36"
+                                 VerticalContentAlignment="Center"
+                                 Padding="10,0"/>
+                    </Grid>
+                </GroupBox>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- PANEL DE ALERTA DE ERROR FOVEAL -->
+        <Border x:Name="pnlErrorAlerta"
+                Grid.Row="2"
+                Background="#451a1a"
+                BorderBrush="{StaticResource BrushDanger}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10"
+                Margin="0,0,0,14"
+                Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚠️" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="txtErrorMensaje"
+                           Text="Por favor, corrija los campos destacados antes de guardar."
+                           Foreground="#fecaca"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- BOTONERA AL PIE -->
+        <Border Grid.Row="3"
+                BorderBrush="{StaticResource BrushBorder}"
+                BorderThickness="0,1,0,0"
+                Padding="0,14,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="* Campos de obligada cumplimentación"
+                           FontSize="11"
+                           Foreground="{StaticResource BrushTextMuted}"
+                           VerticalAlignment="Center"/>
+
+                <Button x:Name="btnCancelar"
+                        Grid.Column="1"
+                        Content="Volver sin guardar"
+                        Style="{StaticResource BtnSecondary}"
+                        Margin="0,0,10,0"
+                        Click="btnCancelar_Click"
+                        IsCancel="True"/>
+
+                <Button x:Name="btnGuardar"
+                        Grid.Column="2"
+                        Content="💾 Guardar actividad"
+                        Style="{StaticResource BtnPrimary}"
+                        Click="btnGuardar_Click"
+                        IsDefault="True"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

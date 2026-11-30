@@ -986,54 +986,579 @@
                     </Grid>
                 </Grid>
 
-                <!-- 4. PANEL EMPLEADOS -->
+                <!-- 4. PANEL EMPLEADOS (BOCETO 07: MASTER-DETAIL Y FILTROS) -->
                 <Grid x:Name="pnlEmpleados" Visibility="Collapsed">
-                    <Border Background="{StaticResource BrushBgCard}"
+                    <Grid.RowDefinitions>
+                        <!-- Cabecera -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Filtros -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Master-Detail -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- CABECERA -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Personal del Complejo: Guías y Monitores"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#ffffff"/>
+                            <TextBlock Text="Gestión de equipo humano, competencias lingüísticas, titulaciones y cuadrante de disponibilidad"
+                                       FontSize="12"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <Button x:Name="btnNuevoEmpleado"
+                                Grid.Column="1"
+                                Content="👥 + Nuevo empleado"
+                                Style="{StaticResource BtnPrimary}"
+                                Click="btnNuevoEmpleado_Click"
+                                ToolTip="Dar de alta a un nuevo monitor o guía"/>
+                    </Grid>
+
+                    <!-- FILTROS -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BrushBgCard}"
                             BorderBrush="{StaticResource BrushBorder}"
                             BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="20">
-                        <StackPanel>
-                            <TextBlock Text="Módulo de Empleados (Guías y Monitores)" FontSize="18" FontWeight="Bold" Foreground="#ffffff"/>
-                            <TextBlock Text="Personal temporal con idiomas, disponibilidad y fotos de perfil en la Fase 6."
-                                       Foreground="{StaticResource BrushTextMuted}" Margin="0,4,0,16"/>
-                            <DataGrid ItemsSource="{Binding Empleados}" Height="400">
+                            CornerRadius="10"
+                            Padding="16,12"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="1.5*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Buscador nombre -->
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="🔍 Buscar por nombre o apellidos:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <TextBox x:Name="txtFiltroEmpleado"
+                                     Grid.Row="1" Grid.Column="0"
+                                     Height="36"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     TextChanged="FiltroEmpleado_Changed"/>
+
+                            <!-- Filtro Idiomas -->
+                            <TextBlock Grid.Row="0" Grid.Column="2"
+                                       Text="🌐 Filtrar por idioma:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroIdiomaEmpleado"
+                                      Grid.Row="1" Grid.Column="2"
+                                      SelectedIndex="0"
+                                      SelectionChanged="FiltroEmpleado_Changed">
+                                <ComboBoxItem Content="Todos los idiomas"/>
+                                <ComboBoxItem Content="Español"/>
+                                <ComboBoxItem Content="Inglés"/>
+                                <ComboBoxItem Content="Francés"/>
+                                <ComboBoxItem Content="Alemán"/>
+                            </ComboBox>
+
+                            <!-- Botón Limpiar -->
+                            <Button x:Name="btnLimpiarFiltrosEmpleado"
+                                    Grid.Row="1" Grid.Column="4"
+                                    Content="Limpiar"
+                                    Style="{StaticResource BtnSecondary}"
+                                    Height="36"
+                                    Padding="14,0"
+                                    Click="btnLimpiarFiltrosEmpleado_Click"
+                                    ToolTip="Restablecer filtros de empleados"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- MASTER-DETAIL EMPLEADOS -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- MASTER: DATAGRID -->
+                        <Border Grid.Column="0"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12">
+                            <DataGrid x:Name="dgModuloEmpleados"
+                                      SelectionChanged="dgModuloEmpleados_SelectionChanged">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="90"/>
-                                    <DataGridTextColumn Header="Nombre Completo" Binding="{Binding NombreCompleto}" Width="180"/>
-                                    <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="130"/>
-                                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
-                                    <DataGridTextColumn Header="Idiomas" Binding="{Binding IdiomasTexto}" Width="160"/>
+                                    <!-- Miniatura Avatar -->
+                                    <DataGridTemplateColumn Header="Foto" Width="55">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Width="28" Height="28" CornerRadius="14" ClipToBounds="True" Background="#1e293b">
+                                                    <Image Source="{Binding Foto}" Stretch="UniformToFill"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="75"/>
+                                    <DataGridTextColumn Header="Nombre Completo" Binding="{Binding NombreCompleto}" Width="160"/>
+                                    <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="110"/>
+                                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="180"/>
+                                    <DataGridTextColumn Header="Idiomas" Binding="{Binding IdiomasTexto}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+
+                        <!-- DETAIL: FICHA TÉCNICA DEL EMPLEADO -->
+                        <Border Grid.Column="2"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16">
+                            <Grid>
+                                <!-- Sin Selección -->
+                                <StackPanel x:Name="pnlEmpleadoSinSeleccion"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+                                    <TextBlock Text="👥" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Ningún empleado seleccionado"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="#ffffff"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Seleccione un monitor o guía de la tabla para consultar su ficha, idiomas y disponibilidad."
+                                               FontSize="12"
+                                               Foreground="{StaticResource BrushTextMuted}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"
+                                               MaxWidth="240"
+                                               Margin="0,6,0,0"/>
+                                </StackPanel>
+
+                                <!-- Con Selección -->
+                                <ScrollViewer x:Name="pnlEmpleadoConSeleccion"
+                                              Visibility="Collapsed"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <!-- Cabecera de Ficha -->
+                                        <Grid Margin="0,0,0,14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0"
+                                                    Width="64" Height="64"
+                                                    CornerRadius="32"
+                                                    BorderBrush="{StaticResource BrushPrimaryLight}"
+                                                    BorderThickness="2"
+                                                    ClipToBounds="True"
+                                                    Background="#1e293b">
+                                                <Image x:Name="imgDetalleEmpleadoFoto" Stretch="UniformToFill"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock x:Name="txtDetalleEmpleadoNombre"
+                                                           Text="Laura Sánchez"
+                                                           FontSize="16"
+                                                           FontWeight="Bold"
+                                                           Foreground="#ffffff"/>
+                                                <TextBlock x:Name="txtDetalleEmpleadoCargo"
+                                                           Text="Monitora / Guía · E-001"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource BrushPrimaryLight}"
+                                                           Margin="0,2,0,0"/>
+                                                <TextBlock x:Name="txtDetalleEmpleadoIdiomas"
+                                                           Text="Español / Inglés"
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource BrushTextMuted}"
+                                                           Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,12"/>
+
+                                        <!-- Datos de Contacto -->
+                                        <TextBlock Text="DATOS DE CONTACTO"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Teléfono:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleEmpleadoTel" Grid.Row="0" Grid.Column="1" Text="600 123 456" Foreground="#ffffff" FontWeight="SemiBold" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Tel. adicional:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleEmpleadoTelAdic" Grid.Row="1" Grid.Column="1" Text="926 100 200" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Email:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleEmpleadoEmail" Grid.Row="2" Grid.Column="1" Text="laura.sanchez@campmanager.es" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Email adicional:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleEmpleadoEmailAdic" Grid.Row="3" Grid.Column="1" Text="laura.personal@email.com" Foreground="#ffffff" Margin="0,2,0,2"/>
+                                        </Grid>
+
+                                        <!-- Formación -->
+                                        <TextBlock Text="FORMACIÓN Y CUALIFICACIÓN"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+
+                                        <Border Background="#0f172a"
+                                                BorderBrush="{StaticResource BrushBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="10"
+                                                Margin="0,0,0,12">
+                                            <TextBlock x:Name="txtDetalleEmpleadoFormacion"
+                                                       Text="Graduada en CAFYD. Monitora de Tiempo Libre y Socorrista acuático."
+                                                       FontSize="12"
+                                                       Foreground="#ffffff"
+                                                       TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <!-- Disponibilidad -->
+                                        <TextBlock Text="DISPONIBILIDAD Y RESTRICCIONES"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+
+                                        <Border Background="#0f172a"
+                                                BorderBrush="{StaticResource BrushBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="10"
+                                                Margin="0,0,0,14">
+                                            <TextBlock x:Name="txtDetalleEmpleadoRestricciones"
+                                                       Text="Disponible fines de semana completos y tardes de lunes a jueves."
+                                                       FontSize="12"
+                                                       Foreground="#ffffff"
+                                                       TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <!-- Acciones -->
+                                        <Button x:Name="btnDarBajaEmpleado"
+                                                Content="🗑️ Dar de baja / Eliminar empleado"
+                                                Style="{StaticResource BtnSecondary}"
+                                                Click="btnDarBajaEmpleado_Click"
+                                                ToolTip="Dar de baja permanente a este empleado del complejo"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
 
-                <!-- 5. PANEL ACTIVIDADES -->
+                <!-- 5. PANEL ACTIVIDADES (BOCETO 09: LISTADO, FILTROS Y GESTIÓN) -->
                 <Grid x:Name="pnlActividades" Visibility="Collapsed">
-                    <Border Background="{StaticResource BrushBgCard}"
+                    <Grid.RowDefinitions>
+                        <!-- Cabecera -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Filtros -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Master-Detail -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- CABECERA -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Catálogo de Actividades y Animación de Ocio"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#ffffff"/>
+                            <TextBlock Text="Talleres guiados, horarios, cupos de plazas, zonas del complejo y asignación de monitores"
+                                       FontSize="12"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+
+                        <Button x:Name="btnNuevaActividad"
+                                Grid.Column="1"
+                                Content="🎯 + Nueva actividad"
+                                Style="{StaticResource BtnPrimary}"
+                                Click="btnNuevaActividad_Click"
+                                ToolTip="Programar una nueva actividad o taller de ocio"/>
+                    </Grid>
+
+                    <!-- FILTROS -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BrushBgCard}"
                             BorderBrush="{StaticResource BrushBorder}"
                             BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="20">
-                        <StackPanel>
-                            <TextBlock Text="Módulo de Actividades de Animación" FontSize="18" FontWeight="Bold" Foreground="#ffffff"/>
-                            <TextBlock Text="Talleres y actividades de ocio con horarios y cupos en la Fase 6."
-                                       Foreground="{StaticResource BrushTextMuted}" Margin="0,4,0,16"/>
-                            <DataGrid ItemsSource="{Binding Actividades}" Height="400">
+                            CornerRadius="10"
+                            Padding="16,12"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Buscador nombre -->
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="🔍 Buscar por nombre de actividad:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <TextBox x:Name="txtFiltroActividad"
+                                     Grid.Row="1" Grid.Column="0"
+                                     Height="36"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     TextChanged="FiltroActividad_Changed"/>
+
+                            <!-- Filtro Destinatarios -->
+                            <TextBlock Grid.Row="0" Grid.Column="2"
+                                       Text="👶 Destinatarios:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroDestinatariosActividad"
+                                      Grid.Row="1" Grid.Column="2"
+                                      SelectedIndex="0"
+                                      SelectionChanged="FiltroActividad_Changed">
+                                <ComboBoxItem Content="Todos los públicos"/>
+                                <ComboBoxItem Content="Niños"/>
+                                <ComboBoxItem Content="Adultos"/>
+                                <ComboBoxItem Content="Ambos"/>
+                            </ComboBox>
+
+                            <!-- Filtro Zona -->
+                            <TextBlock Grid.Row="0" Grid.Column="4"
+                                       Text="📍 Zona del camping:"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cbFiltroZonaActividad"
+                                      Grid.Row="1" Grid.Column="4"
+                                      SelectedIndex="0"
+                                      SelectionChanged="FiltroActividad_Changed">
+                                <ComboBoxItem Content="Todas las zonas"/>
+                                <ComboBoxItem Content="Jardín"/>
+                                <ComboBoxItem Content="Piscina"/>
+                                <ComboBoxItem Content="Sala multiusos"/>
+                                <ComboBoxItem Content="Entrada"/>
+                            </ComboBox>
+
+                            <!-- Botón Limpiar -->
+                            <Button x:Name="btnLimpiarFiltrosActividad"
+                                    Grid.Row="1" Grid.Column="6"
+                                    Content="Limpiar"
+                                    Style="{StaticResource BtnSecondary}"
+                                    Height="36"
+                                    Padding="14,0"
+                                    Click="btnLimpiarFiltrosActividad_Click"
+                                    ToolTip="Restablecer filtros de actividades"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- MASTER-DETAIL ACTIVIDADES -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- MASTER: DATAGRID -->
+                        <Border Grid.Column="0"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12">
+                            <DataGrid x:Name="dgModuloActividades"
+                                      SelectionChanged="dgModuloActividades_SelectionChanged">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="90"/>
-                                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="180"/>
-                                    <DataGridTextColumn Header="Destinatarios" Binding="{Binding Destinatarios}" Width="120"/>
-                                    <DataGridTextColumn Header="Zona" Binding="{Binding ZonaCamping}" Width="120"/>
-                                    <DataGridTextColumn Header="Horario" Binding="{Binding Horario}" Width="150"/>
-                                    <DataGridTextColumn Header="Monitor" Binding="{Binding Monitores}" Width="140"/>
-                                    <DataGridTextColumn Header="Precios" Binding="{Binding PreciosResumen}" Width="130"/>
+                                    <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="75"/>
+                                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="150"/>
+                                    <DataGridTextColumn Header="Público" Binding="{Binding Destinatarios}" Width="95"/>
+                                    <DataGridTextColumn Header="Zona" Binding="{Binding ZonaCamping}" Width="110"/>
+                                    <DataGridTextColumn Header="Horario" Binding="{Binding Horario}" Width="130"/>
+                                    <DataGridTextColumn Header="Monitor" Binding="{Binding Monitores}" Width="120"/>
+                                    <DataGridTextColumn Header="Precios" Binding="{Binding PreciosResumen}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+
+                        <!-- DETAIL: FICHA DE ACTIVIDAD -->
+                        <Border Grid.Column="2"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16">
+                            <Grid>
+                                <!-- Sin Selección -->
+                                <StackPanel x:Name="pnlActividadSinSeleccion"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+                                    <TextBlock Text="🎯" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Ninguna actividad seleccionada"
+                                               FontWeight="Bold"
+                                               FontSize="14"
+                                               Foreground="#ffffff"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Seleccione una sesión de la tabla para ver la descripción, cupos de plazas y materiales."
+                                               FontSize="12"
+                                               Foreground="{StaticResource BrushTextMuted}"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"
+                                               MaxWidth="240"
+                                               Margin="0,6,0,0"/>
+                                </StackPanel>
+
+                                <!-- Con Selección -->
+                                <ScrollViewer x:Name="pnlActividadConSeleccion"
+                                              Visibility="Collapsed"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <TextBlock x:Name="txtDetalleActividadNombre"
+                                                   Text="Senderismo interpretado"
+                                                   FontSize="16"
+                                                   FontWeight="Bold"
+                                                   Foreground="#ffffff"/>
+                                        <TextBlock x:Name="txtDetalleActividadMeta"
+                                                   Text="Zona: Entrada · Destinatarios: Adultos"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,2,0,10"/>
+
+                                        <!-- Separador -->
+                                        <Border Height="1" Background="{StaticResource BrushBorder}" Margin="0,0,0,12"/>
+
+                                        <!-- Descripción -->
+                                        <TextBlock Text="DESCRIPCIÓN DE LA ACTIVIDAD"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+                                        <Border Background="#0f172a"
+                                                BorderBrush="{StaticResource BrushBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="10"
+                                                Margin="0,0,0,12">
+                                            <TextBlock x:Name="txtDetalleActividadDesc"
+                                                       Text="Ruta guiada por el entorno natural para descubrir flora y fauna autóctona."
+                                                       FontSize="12"
+                                                       Foreground="#ffffff"
+                                                       TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <!-- Información Operativa -->
+                                        <TextBlock Text="PLANIFICACIÓN Y PLAZAS"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Monitor asignado:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleActividadMonitor" Grid.Row="0" Grid.Column="1" Text="Laura Sánchez" Foreground="#ffffff" FontWeight="SemiBold" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Días y Horario:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleActividadHorario" Grid.Row="1" Grid.Column="1" Text="Lunes y Miércoles (09:00 - 11:00)" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Cupos de plazas:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleActividadPlazas" Grid.Row="2" Grid.Column="1" Text="Mín. 5 pers. · Máx. 15 pers." Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Tarifas inscrip.:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,10,2"/>
+                                            <TextBlock x:Name="txtDetalleActividadPrecios" Grid.Row="3" Grid.Column="1" Text="5 €/h · 35 €/mes" Foreground="{StaticResource BrushPrimaryLight}" FontWeight="Bold" Margin="0,2,0,2"/>
+                                        </Grid>
+
+                                        <!-- Materiales -->
+                                        <TextBlock Text="MATERIALES RECOMENDADOS"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                                   Margin="0,0,0,6"/>
+                                        <Border Background="#0f172a"
+                                                BorderBrush="{StaticResource BrushBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="10"
+                                                Margin="0,0,0,14">
+                                            <TextBlock x:Name="txtDetalleActividadMateriales"
+                                                       Text="Calzado deportivo, agua y protección solar."
+                                                       FontSize="12"
+                                                       Foreground="#ffffff"
+                                                       TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <!-- Botón de acción -->
+                                        <Button x:Name="btnEliminarActividad"
+                                                Content="🗑️ Cancelar / Eliminar actividad"
+                                                Style="{StaticResource BtnSecondary}"
+                                                Click="btnEliminarActividad_Click"
+                                                ToolTip="Dar de baja esta actividad del programa semanal"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
 
                 <!-- 6. PANEL AYUDA Y ACERCA DE -->

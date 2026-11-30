@@ -16,6 +16,8 @@ namespace CampManager
     {
         private ICollectionView? _reservasView;
         private ICollectionView? _alojamientosView;
+        private ICollectionView? _empleadosView;
+        private ICollectionView? _actividadesView;
 
         public MainWindow()
         {
@@ -24,6 +26,8 @@ namespace CampManager
             CargarDatosUsuario();
             ConfigurarVistaReservas();
             ConfigurarVistaAlojamientos();
+            ConfigurarVistaEmpleados();
+            ConfigurarVistaActividades();
             ActualizarMetricasDashboard();
         }
 
@@ -379,7 +383,7 @@ namespace CampManager
             if (dgModuloAlojamientos.SelectedItem is not Alojamiento a)
                 return;
 
-            // Ciclar estado secuencialmente: Libre -> Ocupado -> Pendiente de limpieza -> En reparación -> Libre
+            // Ciclar estado: Libre -> Ocupado -> Pendiente de limpieza -> En reparación -> Libre
             string nuevoEstado = a.Estado switch
             {
                 "Libre" => "Ocupado",
@@ -427,17 +431,267 @@ namespace CampManager
             }
         }
 
+        // ==================== MÓDULO DE EMPLEADOS (BOCETOS 07 Y 08) ====================
+
+        private void ConfigurarVistaEmpleados()
+        {
+            _empleadosView = CollectionViewSource.GetDefaultView(DataService.Instance.Empleados);
+            if (_empleadosView != null)
+            {
+                _empleadosView.Filter = FiltroEmpleadosPredicado;
+                dgModuloEmpleados.ItemsSource = _empleadosView;
+            }
+        }
+
+        private bool FiltroEmpleadosPredicado(object item)
+        {
+            if (item is not Empleado emp)
+                return false;
+
+            // 1. Buscador por nombre o apellidos
+            if (!string.IsNullOrWhiteSpace(txtFiltroEmpleado?.Text))
+            {
+                string query = txtFiltroEmpleado.Text.Trim();
+                bool coincide = (emp.NombreCompleto != null && emp.NombreCompleto.Contains(query, StringComparison.OrdinalIgnoreCase)) ||
+                                (emp.Codigo != null && emp.Codigo.Contains(query, StringComparison.OrdinalIgnoreCase));
+                if (!coincide)
+                    return false;
+            }
+
+            // 2. Filtro por idioma
+            if (cbFiltroIdiomaEmpleado?.SelectedIndex > 0 && cbFiltroIdiomaEmpleado.SelectedItem is ComboBoxItem itemIdioma)
+            {
+                string idiomaSel = itemIdioma.Content.ToString() ?? "";
+                if (emp.Idiomas == null || !emp.Idiomas.Any(i => string.Equals(i, idiomaSel, StringComparison.OrdinalIgnoreCase)))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void FiltroEmpleado_Changed(object sender, EventArgs e)
+        {
+            _empleadosView?.Refresh();
+        }
+
+        private void btnLimpiarFiltrosEmpleado_Click(object sender, RoutedEventArgs e)
+        {
+            if (txtFiltroEmpleado != null) txtFiltroEmpleado.Text = string.Empty;
+            if (cbFiltroIdiomaEmpleado != null) cbFiltroIdiomaEmpleado.SelectedIndex = 0;
+
+            _empleadosView?.Refresh();
+        }
+
+        private void dgModuloEmpleados_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dgModuloEmpleados.SelectedItem is Empleado emp)
+            {
+                pnlEmpleadoSinSeleccion.Visibility = Visibility.Collapsed;
+                pnlEmpleadoConSeleccion.Visibility = Visibility.Visible;
+
+                txtDetalleEmpleadoNombre.Text = emp.NombreCompleto;
+                txtDetalleEmpleadoCargo.Text = $"Monitor / Guía · {emp.Codigo}";
+                txtDetalleEmpleadoIdiomas.Text = emp.IdiomasTexto;
+
+                txtDetalleEmpleadoTel.Text = string.IsNullOrWhiteSpace(emp.Telefono) ? "No indicado" : emp.Telefono;
+                txtDetalleEmpleadoTelAdic.Text = string.IsNullOrWhiteSpace(emp.TelefonoAdicional) ? "No indicado" : emp.TelefonoAdicional;
+                txtDetalleEmpleadoEmail.Text = string.IsNullOrWhiteSpace(emp.Email) ? "No indicado" : emp.Email;
+                txtDetalleEmpleadoEmailAdic.Text = string.IsNullOrWhiteSpace(emp.EmailAdicional) ? "No indicado" : emp.EmailAdicional;
+
+                txtDetalleEmpleadoFormacion.Text = string.IsNullOrWhiteSpace(emp.Formacion) ? "Sin titulaciones registradas." : emp.Formacion;
+                txtDetalleEmpleadoRestricciones.Text = string.IsNullOrWhiteSpace(emp.RestriccionesDisponibilidad) ? "Disponibilidad completa sin restricciones." : emp.RestriccionesDisponibilidad;
+
+                try
+                {
+                    imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri(emp.Foto, UriKind.RelativeOrAbsolute));
+                }
+                catch
+                {
+                    imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri("pack://application:,,,/Resources/Images/avatar_marta.png"));
+                }
+            }
+            else
+            {
+                pnlEmpleadoSinSeleccion.Visibility = Visibility.Visible;
+                pnlEmpleadoConSeleccion.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void btnNuevoEmpleado_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new NuevoEmpleadoWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                _empleadosView?.Refresh();
+                if (dialog.EmpleadoCreado != null)
+                {
+                    dgModuloEmpleados.SelectedItem = dialog.EmpleadoCreado;
+                    dgModuloEmpleados.ScrollIntoView(dialog.EmpleadoCreado);
+                }
+            }
+        }
+
+        private void btnDarBajaEmpleado_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgModuloEmpleados.SelectedItem is not Empleado emp)
+                return;
+
+            var confirmacion = MessageBox.Show(
+                $"¿Está seguro de que desea dar de baja al empleado {emp.NombreCompleto} ({emp.Codigo})?\n\nEsta acción revocará su asignación en el complejo.",
+                "Confirmar baja de empleado",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirmacion == MessageBoxResult.Yes)
+            {
+                DataService.Instance.Empleados.Remove(emp);
+                _empleadosView?.Refresh();
+                dgModuloEmpleados_SelectionChanged(this, null!);
+
+                MessageBox.Show(
+                    $"El empleado {emp.NombreCompleto} ha sido dado de baja satisfactoriamente.",
+                    "Baja completada",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        // ==================== MÓDULO DE ACTIVIDADES (BOCETOS 09 Y 10) ====================
+
+        private void ConfigurarVistaActividades()
+        {
+            _actividadesView = CollectionViewSource.GetDefaultView(DataService.Instance.Actividades);
+            if (_actividadesView != null)
+            {
+                _actividadesView.Filter = FiltroActividadesPredicado;
+                dgModuloActividades.ItemsSource = _actividadesView;
+            }
+        }
+
+        private bool FiltroActividadesPredicado(object item)
+        {
+            if (item is not Actividad act)
+                return false;
+
+            // 1. Buscador por nombre
+            if (!string.IsNullOrWhiteSpace(txtFiltroActividad?.Text))
+            {
+                string query = txtFiltroActividad.Text.Trim();
+                bool coincide = (act.Nombre != null && act.Nombre.Contains(query, StringComparison.OrdinalIgnoreCase)) ||
+                                (act.Codigo != null && act.Codigo.Contains(query, StringComparison.OrdinalIgnoreCase));
+                if (!coincide)
+                    return false;
+            }
+
+            // 2. Filtro Destinatarios
+            if (cbFiltroDestinatariosActividad?.SelectedIndex > 0 && cbFiltroDestinatariosActividad.SelectedItem is ComboBoxItem itemDest)
+            {
+                string destSel = itemDest.Content.ToString() ?? "";
+                if (!string.Equals(act.Destinatarios, destSel, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            // 3. Filtro Zona
+            if (cbFiltroZonaActividad?.SelectedIndex > 0 && cbFiltroZonaActividad.SelectedItem is ComboBoxItem itemZona)
+            {
+                string zonaSel = itemZona.Content.ToString() ?? "";
+                if (!string.Equals(act.ZonaCamping, zonaSel, StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void FiltroActividad_Changed(object sender, EventArgs e)
+        {
+            _actividadesView?.Refresh();
+        }
+
+        private void btnLimpiarFiltrosActividad_Click(object sender, RoutedEventArgs e)
+        {
+            if (txtFiltroActividad != null) txtFiltroActividad.Text = string.Empty;
+            if (cbFiltroDestinatariosActividad != null) cbFiltroDestinatariosActividad.SelectedIndex = 0;
+            if (cbFiltroZonaActividad != null) cbFiltroZonaActividad.SelectedIndex = 0;
+
+            _actividadesView?.Refresh();
+        }
+
+        private void dgModuloActividades_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dgModuloActividades.SelectedItem is Actividad act)
+            {
+                pnlActividadSinSeleccion.Visibility = Visibility.Collapsed;
+                pnlActividadConSeleccion.Visibility = Visibility.Visible;
+
+                txtDetalleActividadNombre.Text = act.Nombre;
+                txtDetalleActividadMeta.Text = $"Zona: {act.ZonaCamping} · Destinatarios: {act.Destinatarios} · Código: {act.Codigo}";
+                txtDetalleActividadDesc.Text = string.IsNullOrWhiteSpace(act.Descripcion) ? "Sin descripción detallada." : act.Descripcion;
+                txtDetalleActividadMonitor.Text = string.IsNullOrWhiteSpace(act.Monitores) ? "Sin monitor asignado" : act.Monitores;
+                txtDetalleActividadHorario.Text = $"{act.Dias} ({act.Horario})";
+                txtDetalleActividadPlazas.Text = $"Mín. {act.CupoMinimo} pers. · Máx. {act.CupoMaximo} pers.";
+                txtDetalleActividadPrecios.Text = act.PreciosResumen;
+                txtDetalleActividadMateriales.Text = string.IsNullOrWhiteSpace(act.Materiales) ? "No se requieren materiales específicos." : act.Materiales;
+            }
+            else
+            {
+                pnlActividadSinSeleccion.Visibility = Visibility.Visible;
+                pnlActividadConSeleccion.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void btnNuevaActividad_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new NuevaActividadWindow { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                _actividadesView?.Refresh();
+                ActualizarMetricasDashboard();
+                if (dialog.ActividadCreada != null)
+                {
+                    dgModuloActividades.SelectedItem = dialog.ActividadCreada;
+                    dgModuloActividades.ScrollIntoView(dialog.ActividadCreada);
+                }
+            }
+        }
+
+        private void btnEliminarActividad_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgModuloActividades.SelectedItem is not Actividad act)
+                return;
+
+            var confirmacion = MessageBox.Show(
+                $"¿Está seguro de que desea eliminar la actividad '{act.Nombre}' ({act.Codigo})?\n\nEsta operación cancelará las sesiones programadas.",
+                "Confirmar cancelación de actividad",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirmacion == MessageBoxResult.Yes)
+            {
+                DataService.Instance.Actividades.Remove(act);
+                _actividadesView?.Refresh();
+                ActualizarMetricasDashboard();
+                dgModuloActividades_SelectionChanged(this, null!);
+
+                MessageBox.Show(
+                    $"La actividad '{act.Nombre}' ha sido eliminada del programa semanal.",
+                    "Actividad eliminada",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
         // ==================== DASHBOARD Y NAVEGACIÓN ====================
 
         private void ActualizarMetricasDashboard()
         {
             int confirmadas = DataService.Instance.Reservas.Count(r => r.Estado == "Confirmada");
             int libres = DataService.Instance.Alojamientos.Count(a => a.Estado == "Libre");
+            int actividadesHoy = DataService.Instance.Actividades.Count;
 
             txtKpiLlegadas.Text = "3";
             txtKpiSalidas.Text = "2";
             txtKpiLibres.Text = libres.ToString();
-            txtKpiActividades.Text = "4";
+            txtKpiActividades.Text = actividadesHoy.ToString();
         }
 
         private void btnNav_Click(object sender, RoutedEventArgs e)
