@@ -27,6 +27,7 @@
         <SolidColorBrush x:Key="BrushTextMuted" Color="{StaticResource ColorTextMuted}"/>
         <SolidColorBrush x:Key="BrushSuccess" Color="{StaticResource ColorSuccess}"/>
         <SolidColorBrush x:Key="BrushError" Color="{StaticResource ColorError}"/>
+        <SolidColorBrush x:Key="BrushDanger" Color="{StaticResource ColorError}"/>
         <SolidColorBrush x:Key="BrushWarning" Color="{StaticResource ColorWarning}"/>
 
         <!-- Tipografía por defecto -->
