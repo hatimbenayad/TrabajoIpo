@@ -1,0 +1,156 @@
+<Window x:Class="CampManager.Views.AcercaDeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Acerca de CampManager"
+        Height="540" Width="600"
+        MinHeight="500" MinWidth="540"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BrushBgDark}"
+        Foreground="#ffffff"
+        ResizeMode="NoResize">
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <!-- Cabecera / Branding -->
+            <RowDefinition Height="Auto"/>
+            <!-- Bloque de autores y detalles académicos -->
+            <RowDefinition Height="*"/>
+            <!-- Botón Cerrar -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- CABECERA -->
+        <Border Grid.Row="0"
+                BorderBrush="{StaticResource BrushBorder}"
+                BorderThickness="0,0,0,1"
+                Padding="0,0,0,16"
+                Margin="0,0,0,18">
+            <StackPanel HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="🏕️" FontSize="32" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="CampManager" FontSize="26" FontWeight="ExtraBold" Foreground="#ffffff" VerticalAlignment="Center"/>
+                    <Border Background="#2563eb" CornerRadius="12" Padding="8,3" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="v1.0 LTS" FontSize="11" FontWeight="Bold" Foreground="#ffffff"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="Sistema de Gestión y Control Integral de Complejos Turísticos Rurales"
+                           FontSize="12"
+                           Foreground="{StaticResource BrushTextMuted}"
+                           HorizontalAlignment="Center"
+                           Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- CONTENIDO Y FICHA FORMAL (RF-14) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
+            <StackPanel>
+                <!-- Tarjeta de Autoría -->
+                <Border Background="{StaticResource BrushBgCard}"
+                        BorderBrush="{StaticResource BrushBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="👥 AUTORÍA Y DESARROLLO (RF-14)"
+                                   FontWeight="Bold"
+                                   FontSize="12"
+                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                   Margin="0,0,0,10"/>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="• Autores:" FontWeight="SemiBold" Foreground="#ffffff" Margin="0,2,12,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Hatim Ben Ayad · Felipe Dionisio Becerra Sangeorzan" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="• Repositorio:" FontWeight="SemiBold" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,12,2"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="github.com/hatimbenayad/TrabajoIpo" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,2,0,2"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tarjeta Institucional -->
+                <Border Background="{StaticResource BrushBgCard}"
+                        BorderBrush="{StaticResource BrushBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16"
+                        Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="🏛️ ENTORNO ACADÉMICO"
+                                   FontWeight="Bold"
+                                   FontSize="12"
+                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                   Margin="0,0,0,10"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="• Asignatura:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,12,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Interacción Persona-Ordenador I (IPO 1) — Curso 2026/2027" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="• Centro:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,12,2"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Escuela Superior de Informática de Ciudad Real (ESI - UCLM)" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="• Grupo Docente:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,12,2"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="Grupo CHICO (Computer-Human Interaction &amp; Collaboration)" Foreground="#ffffff" Margin="0,2,0,2"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="• Entrega:" Foreground="{StaticResource BrushTextMuted}" Margin="0,2,12,2"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Hito 2 y Práctica Final de Asignatura" Foreground="#ffffff" Margin="0,2,0,2"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tarjeta de Tecnología y Principios IPO -->
+                <Border Background="{StaticResource BrushBgCard}"
+                        BorderBrush="{StaticResource BrushBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="⚙️ TECNOLOGÍAS Y PRINCIPIOS DE DISEÑO"
+                                   FontWeight="Bold"
+                                   FontSize="12"
+                                   Foreground="{StaticResource BrushPrimaryLight}"
+                                   Margin="0,0,0,10"/>
+
+                        <TextBlock Text="• Entorno y Lenguaje: .NET 8 LTS / C# 12 / XAML en Windows Presentation Foundation (WPF)."
+                                   FontSize="12" Foreground="#ffffff" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Principios Gestalt: Región Común, Proximidad, Similitud, Jerarquía y Cierre visual."
+                                   FontSize="12" Foreground="#ffffff" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Usabilidad y Ergonomía: Validación foveal inmediata, diálogos de confirmación destructiva y patrón Master-Detail."
+                                   FontSize="12" Foreground="#ffffff"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- BOTÓN CERRAR -->
+        <Button Grid.Row="2"
+                Content="Entendido / Cerrar"
+                Style="{StaticResource BtnPrimary}"
+                HorizontalAlignment="Center"
+                Width="180"
+                Height="38"
+                Click="btnCerrar_Click"
+                IsDefault="True"
+                IsCancel="True"/>
+    </Grid>
+</Window>

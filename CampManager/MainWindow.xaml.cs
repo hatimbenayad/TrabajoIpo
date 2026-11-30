@@ -776,5 +776,67 @@ namespace CampManager
                 this.Close();
             }
         }
+
+        // ==================== MÓDULO DE AYUDA Y ACERCA DE (BOCETOS 11 Y 12) ====================
+
+        private void btnAbrirAcercaDe_Click(object sender, RoutedEventArgs e)
+        {
+            var acercaDeWin = new AcercaDeWindow
+            {
+                Owner = this
+            };
+            acercaDeWin.ShowDialog();
+        }
+
+        private void btnAyudaTema_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn)
+            {
+                // Resetear estado visual de los botones del sub-menú de ayuda
+                btnAyudaTemaInicio.Tag = null;
+                btnAyudaTemaReservas.Tag = null;
+                btnAyudaTemaAlojamientos.Tag = null;
+                btnAyudaTemaEmpleados.Tag = null;
+                btnAyudaTemaActividades.Tag = null;
+                btnAyudaTemaAtajos.Tag = null;
+
+                // Marcar activo el botón pulsado
+                btn.Tag = "Active";
+
+                // Ocultar todos los paneles de contenido de ayuda
+                pnlAyudaContenidoInicio.Visibility = Visibility.Collapsed;
+                pnlAyudaContenidoReservas.Visibility = Visibility.Collapsed;
+                pnlAyudaContenidoAlojamientos.Visibility = Visibility.Collapsed;
+                pnlAyudaContenidoEmpleados.Visibility = Visibility.Collapsed;
+                pnlAyudaContenidoActividades.Visibility = Visibility.Collapsed;
+                pnlAyudaContenidoAtajos.Visibility = Visibility.Collapsed;
+
+                // Mostrar el panel correspondiente
+                if (btn == btnAyudaTemaInicio)
+                {
+                    pnlAyudaContenidoInicio.Visibility = Visibility.Visible;
+                }
+                else if (btn == btnAyudaTemaReservas)
+                {
+                    pnlAyudaContenidoReservas.Visibility = Visibility.Visible;
+                }
+                else if (btn == btnAyudaTemaAlojamientos)
+                {
+                    pnlAyudaContenidoAlojamientos.Visibility = Visibility.Visible;
+                }
+                else if (btn == btnAyudaTemaEmpleados)
+                {
+                    pnlAyudaContenidoEmpleados.Visibility = Visibility.Visible;
+                }
+                else if (btn == btnAyudaTemaActividades)
+                {
+                    pnlAyudaContenidoActividades.Visibility = Visibility.Visible;
+                }
+                else if (btn == btnAyudaTemaAtajos)
+                {
+                    pnlAyudaContenidoAtajos.Visibility = Visibility.Visible;
+                }
+            }
+        }
     }
 }

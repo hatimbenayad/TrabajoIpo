@@ -1561,32 +1561,270 @@
                     </Grid>
                 </Grid>
 
-                <!-- 6. PANEL AYUDA Y ACERCA DE -->
+                <!-- 6. PANEL AYUDA NAVEGABLE (BOCETO 11 Y 12) -->
                 <Grid x:Name="pnlAyuda" Visibility="Collapsed">
-                    <Border Background="{StaticResource BrushBgCard}"
-                            BorderBrush="{StaticResource BrushBorder}"
-                            BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="24">
-                        <StackPanel MaxWidth="600" HorizontalAlignment="Left">
-                            <TextBlock Text="Centro de Ayuda &amp; Acerca de CampManager" FontSize="20" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,16"/>
-                            
-                            <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
-                                <StackPanel>
-                                    <TextBlock Text="Información de Autoría (RF-14)" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" FontSize="14"/>
-                                    <TextBlock Text="• Autores: Hatim Ben Ayad y Felipe Dionisio Becerra Sangeorzan" Foreground="#ffffff" Margin="0,6,0,0"/>
-                                    <TextBlock Text="• Asignatura: Interacción Persona-Ordenador I (Curso 2026/2027)" Foreground="{StaticResource BrushTextMuted}"/>
-                                    <TextBlock Text="• Universidad: UCLM - Escuela Superior de Informática (Ciudad Real)" Foreground="{StaticResource BrushTextMuted}"/>
-                                    <TextBlock Text="• Versión: 1.0 (Prototipo WPF en C# / .NET 8)" Foreground="{StaticResource BrushTextMuted}"/>
-                                </StackPanel>
-                            </Border>
+                    <Grid.RowDefinitions>
+                        <!-- Cabecera de Ayuda -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Contenido con Sub-menú de temas a la izquierda y visor a la derecha -->
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
 
-                            <TextBlock Text="Guía rápida de navegación:" FontWeight="SemiBold" Foreground="#ffffff" Margin="0,8,0,4"/>
-                            <TextBlock Text="• Use el menú lateral izquierdo para alternar entre los distintos módulos." Foreground="{StaticResource BrushTextMuted}"/>
-                            <TextBlock Text="• En el Panel Principal dispone de indicadores en tiempo real y accesos rápidos a reservas." Foreground="{StaticResource BrushTextMuted}"/>
-                            <TextBlock Text="• Para cerrar la sesión de forma segura pulse el botón 'Cerrar sesión' al pie de la barra lateral." Foreground="{StaticResource BrushTextMuted}"/>
+                    <!-- CABECERA -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Centro de Ayuda y Manual de Usuario"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#ffffff"/>
+                            <TextBlock Text="Guía interactiva paso a paso, atajos de teclado y especificaciones de diseño y usabilidad"
+                                       FontSize="12"
+                                       Foreground="{StaticResource BrushTextMuted}"
+                                       Margin="0,2,0,0"/>
                         </StackPanel>
-                    </Border>
+
+                        <!-- Botón Acerca de (Boceto 12) -->
+                        <Button x:Name="btnAbrirAcercaDe"
+                                Grid.Column="1"
+                                Content="ℹ️ Acerca de CampManager..."
+                                Style="{StaticResource BtnPrimary}"
+                                Click="btnAbrirAcercaDe_Click"
+                                ToolTip="Abrir ventana formal de autoría y especificaciones técnicas (RF-14)"/>
+                    </Grid>
+
+                    <!-- CUERPO DE AYUDA CON SUB-MENÚ LATERAL (BOCETO 11) -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <!-- Columna 0: Menú de temas de ayuda -->
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="14"/>
+                            <!-- Columna 1: Panel de visualización de contenidos -->
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- SUB-MENÚ LATERAL DE AYUDA -->
+                        <Border Grid.Column="0"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="ÍNDICE DE TEMAS"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource BrushTextMuted}"
+                                           Margin="6,4,0,8"/>
+
+                                <Button x:Name="btnAyudaTemaInicio"
+                                        Style="{StaticResource BtnSidebar}"
+                                        Tag="Active"
+                                        Margin="0,0,0,4"
+                                        Click="btnAyudaTema_Click"
+                                        ToolTip="Introducción, Dashboard y métricas del día">
+                                    <TextBlock Text="📊 Panel Principal"/>
+                                </Button>
+
+                                <Button x:Name="btnAyudaTemaReservas"
+                                        Style="{StaticResource BtnSidebar}"
+                                        Margin="0,0,0,4"
+                                        Click="btnAyudaTema_Click"
+                                        ToolTip="Cómo registrar, filtrar y cancelar reservas">
+                                    <TextBlock Text="📅 Módulo Reservas"/>
+                                </Button>
+
+                                <Button x:Name="btnAyudaTemaAlojamientos"
+                                        Style="{StaticResource BtnSidebar}"
+                                        Margin="0,0,0,4"
+                                        Click="btnAyudaTema_Click"
+                                        ToolTip="Gestión de parcelas y bungalows, dotaciones y fotos">
+                                    <TextBlock Text="🏡 Alojamientos"/>
+                                </Button>
+
+                                <Button x:Name="btnAyudaTemaEmpleados"
+                                        Style="{StaticResource BtnSidebar}"
+                                        Margin="0,0,0,4"
+                                        Click="btnAyudaTema_Click"
+                                        ToolTip="Personal temporal, idiomas y disponibilidad">
+                                    <TextBlock Text="👥 Personal y Monitores"/>
+                                </Button>
+
+                                <Button x:Name="btnAyudaTemaActividades"
+                                        Style="{StaticResource BtnSidebar}"
+                                        Margin="0,0,0,4"
+                                        Click="btnAyudaTema_Click"
+                                        ToolTip="Talleres, asignación de zonas, cupos y tarifas">
+                                    <TextBlock Text="🎯 Actividades de Ocio"/>
+                                </Button>
+
+                                <Button x:Name="btnAyudaTemaAtajos"
+                                        Style="{StaticResource BtnSidebar}"
+                                        Margin="0,0,0,4"
+                                        Click="btnAyudaTema_Click"
+                                        ToolTip="Principios de accesibilidad, atajos y ergonomía IPO">
+                                    <TextBlock Text="⌨️ Atajos y Ergonomía"/>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- VISOR DE CONTENIDOS DE AYUDA -->
+                        <Border Grid.Column="2"
+                                Background="{StaticResource BrushBgCard}"
+                                BorderBrush="{StaticResource BrushBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="20">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+
+                                    <!-- TEMA 1: INTRODUCCIÓN Y DASHBOARD -->
+                                    <StackPanel x:Name="pnlAyudaContenidoInicio" Visibility="Visible">
+                                        <TextBlock Text="📊 Guía del Panel Principal (Dashboard)"
+                                                   FontSize="16" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,8"/>
+                                        <TextBlock Text="El panel de inicio ofrece una visión panorámica instantánea del estado del complejo turístico rural sin requerir navegación profunda."
+                                                   FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,14"/>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Indicadores Clave del Día (KPIs):" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Llegadas hoy: Muestra las entradas de clientes previstas durante la jornada actual." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Salidas hoy: Indica los check-outs pendientes para organizar la limpieza de parcelas y bungalows." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Alojamientos libres: Número total de alojamientos en estado 'Libre' listos para comercialización." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Actividades de hoy: Cantidad de sesiones y talleres programados en el camping." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Próximas Reservas y Acciones Directas:" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="Desde la tabla de próximas reservas puede crear estancias inmediatas pulsando '+ Nueva reserva' o acceder a la gestión integral pulsando 'Ver todas las reservas'." Foreground="#ffffff"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- TEMA 2: GESTIÓN DE RESERVAS -->
+                                    <StackPanel x:Name="pnlAyudaContenidoReservas" Visibility="Collapsed">
+                                        <TextBlock Text="📅 Guía del Módulo de Reservas"
+                                                   FontSize="16" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Aprenda a buscar, filtrar, registrar y tramitar cancelaciones de reservas de alojamiento."
+                                                   FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,14"/>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Filtrado y Búsqueda Predictiva en Tiempo Real:" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Puede teclear el nombre del cliente, código o alojamiento para filtrar al instante." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Combine los filtros por fecha 'Entrada desde' y 'Entrada hasta' con el tipo de alojamiento y estado." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Pulse 'Limpiar' para restablecer todos los parámetros de búsqueda a sus valores por defecto." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Alta de Nueva Reserva (Boceto 05):" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="1. Pulse el botón '+ Nueva reserva' en la cabecera." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="2. Indique las fechas de entrada y salida deseadas." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="3. Pulse '🔍 Consultar disponibilidad' para verificar qué alojamientos están libres." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="4. Complete los datos de contacto del huésped (nombre y teléfono obligatorio con validación foveal)." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="5. Pulse 'Guardar reserva' para confirmar e insertar el registro en el sistema." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- TEMA 3: ALOJAMIENTOS -->
+                                    <StackPanel x:Name="pnlAyudaContenidoAlojamientos" Visibility="Collapsed">
+                                        <TextBlock Text="🏡 Guía del Catálogo de Alojamientos (Master-Detail)"
+                                                   FontSize="16" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Gestione las parcelas y bungalows, consulte sus dotaciones y alterne su estado de disponibilidad."
+                                                   FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,14"/>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Diferencias de Registro (Parcelas vs. Bungalows):" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Parcelas: Requieren tarifas por temporada (Baja, Media, Alta) y servicios de acometida (luz, agua, desagüe, sombra, setos)." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Bungalows: Requieren capacidad máxima, precio/noche, equipamiento interior y galería fotográfica mediante OpenFileDialog." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Cambio de Estado y Bajas:" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="Al seleccionar cualquier alojamiento en la tabla, utilice el botón '🔄 Cambiar estado...' para marcarlo como Libre, Ocupado, En reparación o Pendiente de limpieza." Foreground="#ffffff"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- TEMA 4: EMPLEADOS -->
+                                    <StackPanel x:Name="pnlAyudaContenidoEmpleados" Visibility="Collapsed">
+                                        <TextBlock Text="👥 Guía de Gestión de Personal (Guías y Monitores)"
+                                                   FontSize="16" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Controle las contrataciones temporales de verano, sus competencias idiomáticas y disponibilidad."
+                                                   FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,14"/>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Procedimiento de Alta de Empleado (Boceto 08):" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Cargue una fotografía reciente mediante el botón de selección de archivos." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Introduzca el nombre, apellidos y teléfono principal (con validación foveal visual)." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Marque las casillas de idiomas que domina con fluidez." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Describa las titulaciones (Socorrismo, CAFYD, etc.) y posibles restricciones horarias." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- TEMA 5: ACTIVIDADES -->
+                                    <StackPanel x:Name="pnlAyudaContenidoActividades" Visibility="Collapsed">
+                                        <TextBlock Text="🎯 Guía del Módulo de Actividades de Animación"
+                                                   FontSize="16" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Planifique la agenda de ocio para los campistas y asigne a los monitores responsables."
+                                                   FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,14"/>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Requisitos de Alta de Actividades (Boceto 10):" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Asignación obligatoria de monitor entre los empleados disponibles en plantilla." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Definición de zona del camping: Jardín, Piscina, Sala multiusos o Entrada." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Configuración de cupo mínimo y máximo de participantes." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Fijación de tarifas: Es obligatorio indicar al menos el precio por hora o por mes." Foreground="#ffffff"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- TEMA 6: ATAJOS Y ERGONOMÍA -->
+                                    <StackPanel x:Name="pnlAyudaContenidoAtajos" Visibility="Collapsed">
+                                        <TextBlock Text="⌨️ Atajos de Teclado y Principios Ergonómicos IPO"
+                                                   FontSize="16" FontWeight="Bold" Foreground="#ffffff" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Técnicas de interacción diseñadas para optimizar la eficiencia y reducir la carga cognitiva."
+                                                   FontSize="12" Foreground="{StaticResource BrushTextMuted}" Margin="0,0,0,14"/>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Atajos de Navegación y Formularios:" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Intro (Enter) en Login: Avanza de usuario a contraseña y ejecuta el inicio de sesión." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Intro (Enter) en Formularios Modales: Dispara el botón predeterminado 'Guardar'." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Escape (Esc): Cierra cualquier ventana modal o cancela la edición sin guardar." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Tabulador (Tab): Avanza ordenadamente por los campos del formulario respetando el orden lógico." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Background="#0f172a" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Text="Leyes de la Gestalt Aplicadas:" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryLight}" Margin="0,0,0,6"/>
+                                                <TextBlock Text="• Región Común: Agrupación visual mediante GroupBox y Borders bien delimitados." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Validación Foveal: Iconos reactivos junto al campo de entrada para evitar desplazamientos oculares periféricos." Foreground="#ffffff" Margin="0,2,0,2"/>
+                                                <TextBlock Text="• Cierre Seguro: Confirmación explícita mediante diálogo modal antes de cualquier acción destructiva." Foreground="#ffffff"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
                 </Grid>
 
             </Grid>
