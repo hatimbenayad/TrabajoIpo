@@ -109,7 +109,8 @@ namespace CampManager.Views
 
         private void passContrasena_KeyUp(object sender, KeyEventArgs e)
         {
-            if (pnlAlertError.Visibility == Visibility.Visible)
+            // Se ignora el Enter: al soltarlo justo después de un login fallido ocultaría el aviso
+            if (e.Key != Key.Return && pnlAlertError.Visibility == Visibility.Visible)
             {
                 pnlAlertError.Visibility = Visibility.Collapsed;
             }
@@ -156,12 +157,14 @@ namespace CampManager.Views
             }
             else
             {
+                // Conforme al Boceto 02: el usuario permanece escrito y solo se limpia la contraseña.
+                // Se limpia ANTES de mostrar el aviso, porque vaciarla dispara PasswordChanged,
+                // que oculta el aviso y el icono de error.
+                passContrasena.Password = string.Empty;
+
                 // Feedback visual de error foveal + Cuadro Alert (Boceto 02)
                 ComprobarEntrada(contrasena, false, passContrasena, imgCheckContrasena);
                 pnlAlertError.Visibility = Visibility.Visible;
-
-                // Conforme al Boceto 02: el usuario permanece escrito y solo se limpia la contraseña
-                passContrasena.Password = string.Empty;
                 passContrasena.Focus();
             }
         }
