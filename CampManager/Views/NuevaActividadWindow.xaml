@@ -116,11 +116,7 @@
                                    Margin="0,10,0,4"/>
                         <ComboBox x:Name="cbMonitores"
                                   Grid.Row="3" Grid.Column="2"
-                                  SelectedIndex="0">
-                            <ComboBoxItem Content="Laura Sánchez"/>
-                            <ComboBoxItem Content="Marcos Ruiz"/>
-                            <ComboBoxItem Content="Sara López"/>
-                        </ComboBox>
+                                  ToolTip="Monitor responsable (lista cargada desde los empleados)"/>
 
                         <!-- Descripción -->
                         <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3"
