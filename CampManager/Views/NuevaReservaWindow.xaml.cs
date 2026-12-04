@@ -135,7 +135,7 @@ namespace CampManager.Views
             }
 
             string tel = txtTelefono.Text.Trim().Replace(" ", "");
-            if (string.IsNullOrWhiteSpace(tel) || tel.Length < 9)
+            if (string.IsNullOrWhiteSpace(tel) || tel.Length < 9 || !tel.All(char.IsDigit))
             {
                 MostrarAlerta("El teléfono de contacto debe tener al menos 9 dígitos.");
                 txtTelefono.Focus();

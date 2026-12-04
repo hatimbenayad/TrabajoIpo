@@ -168,7 +168,7 @@
                             <!-- Avatar circular -->
                             <Border Width="36" Height="36" CornerRadius="18" BorderBrush="{StaticResource BrushPrimaryLight}" BorderThickness="1.5" Margin="0,0,10,0">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="pack://application:,,,/Resources/Images/avatar_marta.png"/>
+                                    <ImageBrush x:Name="imgAvatarUsuario" ImageSource="pack://application:,,,/Resources/Images/avatar_marta.png"/>
                                 </Border.Background>
                             </Border>
 
@@ -364,8 +364,7 @@
 
                             <!-- DataGrid de Próximas Reservas -->
                             <DataGrid x:Name="dgProximasReservas"
-                                      Grid.Row="1"
-                                      ItemsSource="{Binding Reservas}">
+                                      Grid.Row="1">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="100"/>
                                     <DataGridTextColumn Header="Cliente" Binding="{Binding NombreCliente}" Width="180"/>

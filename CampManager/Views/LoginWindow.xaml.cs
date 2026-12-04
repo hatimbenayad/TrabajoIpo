@@ -144,8 +144,7 @@ namespace CampManager.Views
                 ComprobarEntrada(contrasena, true, passContrasena, imgCheckContrasena);
                 pnlAlertError.Visibility = Visibility.Collapsed;
 
-                // Actualizar sesión y último acceso
-                usuarioValido.UltimoAcceso = DateTime.Now;
+                // Guardar sesión (el último acceso se actualiza en MainWindow después de mostrar el anterior)
                 DataService.Instance.UsuarioLogueado = usuarioValido;
 
                 // Transición al Shell Principal (MainWindow)

@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,6 +16,7 @@ namespace CampManager
     public partial class MainWindow : Window
     {
         private ICollectionView? _reservasView;
+        private ListCollectionView? _proximasView; // Vista propia del panel principal
         private ICollectionView? _alojamientosView;
         private ICollectionView? _empleadosView;
         private ICollectionView? _actividadesView;
@@ -43,6 +45,14 @@ namespace CampManager
                 dgModuloActividades.SelectedIndex = 0;
         }
 
+        // Admite tanto recursos del proyecto ("/Resources/...") como fotos elegidas con OpenFileDialog
+        private static BitmapImage CargarImagen(string ruta)
+        {
+            if (System.IO.File.Exists(ruta))
+                return new BitmapImage(new Uri(ruta, UriKind.Absolute));
+            return new BitmapImage(new Uri($"pack://application:,,,/{ruta.TrimStart('/')}"));
+        }
+
         private void CargarDatosUsuario()
         {
             var u = DataService.Instance.UsuarioLogueado;
@@ -50,6 +60,17 @@ namespace CampManager
             {
                 txtNombreUsuario.Text = u.NombreCompleto;
                 txtCargoYAcceso.Text = $"{u.Cargo} · Último acceso: {u.UltimoAccesoFormateado}";
+
+                // RF-02: foto del usuario que ha iniciado sesión
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(u.FotoPerfil))
+                        imgAvatarUsuario.ImageSource = new BitmapImage(new Uri($"pack://application:,,,{u.FotoPerfil}"));
+                }
+                catch { /* si falla se queda la imagen por defecto */ }
+
+                // Se muestra el acceso anterior y después se registra el actual
+                u.UltimoAcceso = DateTime.Now;
             }
             else
             {
@@ -62,12 +83,16 @@ namespace CampManager
 
         private void ConfigurarVistaReservas()
         {
-            _reservasView = CollectionViewSource.GetDefaultView(DataService.Instance.Reservas);
-            if (_reservasView != null)
-            {
-                _reservasView.Filter = FiltroReservasPredicado;
-                dgModuloReservas.ItemsSource = _reservasView;
-            }
+            // Vista propia para el módulo de Reservas (así sus filtros no afectan al panel principal)
+            _reservasView = new ListCollectionView(DataService.Instance.Reservas);
+            _reservasView.Filter = FiltroReservasPredicado;
+            dgModuloReservas.ItemsSource = _reservasView;
+
+            // Panel principal: solo reservas no canceladas que aún no han terminado, ordenadas por entrada
+            _proximasView = new ListCollectionView(DataService.Instance.Reservas);
+            _proximasView.Filter = o => o is Reserva r && r.Estado != "Cancelada" && r.FechaSalida.Date >= DateTime.Today;
+            _proximasView.SortDescriptions.Add(new SortDescription(nameof(Reserva.FechaEntrada), ListSortDirection.Ascending));
+            dgProximasReservas.ItemsSource = _proximasView;
         }
 
         private bool FiltroReservasPredicado(object item)
@@ -328,8 +353,7 @@ namespace CampManager
 
                 try
                 {
-                    string ruta = a.FotoPrincipal.TrimStart('/');
-                    imgDetalleAlojamiento.Source = new BitmapImage(new Uri($"pack://application:,,,/{ruta}"));
+                    imgDetalleAlojamiento.Source = CargarImagen(a.FotoPrincipal);
                 }
                 catch
                 {
@@ -529,8 +553,7 @@ namespace CampManager
 
                 try
                 {
-                    string ruta = emp.Foto.TrimStart('/');
-                    imgDetalleEmpleadoFoto.Source = new BitmapImage(new Uri($"pack://application:,,,/{ruta}"));
+                    imgDetalleEmpleadoFoto.Source = CargarImagen(emp.Foto);
                 }
                 catch
                 {
@@ -721,14 +744,20 @@ namespace CampManager
             if (txtKpiLlegadas == null || txtKpiSalidas == null || txtKpiLibres == null || txtKpiActividades == null)
                 return;
 
-            int confirmadas = DataService.Instance.Reservas.Count(r => r.Estado == "Confirmada");
-            int libres = DataService.Instance.Alojamientos.Count(a => a.Estado == "Libre");
-            int actividadesHoy = DataService.Instance.Actividades.Count;
+            var datos = DataService.Instance;
+            int libres = datos.Alojamientos.Count(a => a.Estado == "Libre");
 
-            txtKpiLlegadas.Text = "3";
-            txtKpiSalidas.Text = "2";
+            // Actividades cuyo campo Dias incluye el día de hoy (p. ej. "Miércoles y Viernes")
+            string hoy = new CultureInfo("es-ES").DateTimeFormat.GetDayName(DateTime.Today.DayOfWeek);
+            int actividadesHoy = datos.Actividades.Count(a =>
+                !string.IsNullOrEmpty(a.Dias) && a.Dias.Contains(hoy, StringComparison.OrdinalIgnoreCase));
+
+            txtKpiLlegadas.Text = datos.ContarLlegadasHoy().ToString();
+            txtKpiSalidas.Text = datos.ContarSalidasHoy().ToString();
             txtKpiLibres.Text = libres.ToString();
             txtKpiActividades.Text = actividadesHoy.ToString();
+
+            _proximasView?.Refresh();
         }
 
         private void btnNav_Click(object sender, RoutedEventArgs e)
@@ -809,6 +838,8 @@ namespace CampManager
             if (respuesta == MessageBoxResult.Yes)
             {
                 var loginWin = new LoginWindow();
+                // Sin esto, al cerrar la ventana principal se cerraría toda la aplicación (ShutdownMode.OnMainWindowClose)
+                Application.Current.MainWindow = loginWin;
                 loginWin.Show();
                 this.Close();
             }
