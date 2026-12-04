@@ -38,9 +38,9 @@ Cuenta 2 (Administrador del Complejo):
 • Entorno de Ejecución: .NET 8.0 SDK / Runtime (LTS).
 • Solución: CampManager.sln (compatible con Visual Studio 2022 o CLI dotnet).
 • Compilación y arranque desde terminal:
-    dotnet restore
-    dotnet build
+    dotnet build CampManager.sln
     dotnet run --project CampManager
+• También puede abrirse CampManager.sln con Visual Studio 2022 y pulsar F5.
 
 
 4. RESUMEN DE MÓDULOS IMPLEMENTADOS (HITO 1 A HITO 2)
@@ -80,3 +80,14 @@ Cuenta 2 (Administrador del Complejo):
 7. Centro de Ayuda Navegable y Acerca de (Bocetos 11 y 12):
    - Menú de 6 secciones con manual de usuario paso a paso y atajos ergonómicos.
    - Diálogo modal "Acerca de CampManager" con información formal de autoría.
+
+
+5. ACLARACIONES
+------------------------------------------------------------------------
+• No hay persistencia (RNF-03): los datos de prueba se cargan en memoria al
+  arrancar y los cambios se pierden al cerrar la aplicación.
+• Las fechas de las reservas de prueba se generan a partir del día actual,
+  para que el panel principal muestre siempre llegadas y salidas.
+• La opción "Recordar usuario en este equipo" es simulada (no hay persistencia).
+• La modificación de registros y la consulta de disponibilidad por fechas
+  se completarán en la entrega final.
